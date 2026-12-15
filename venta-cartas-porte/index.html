@@ -294,7 +294,17 @@ const hideTip = () => { tip.style.opacity = 0; };
 // ── carga ──
 async function loadData(flash) {
   try {
-    const clave = sessionStorage.getItem('km0clave') || prompt('Contraseña del tablero:');
+    let clave = sessionStorage.getItem('km0clave');
+    if (!clave) {
+      clave = await new Promise(res => {
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,40,.92);z-index:9999;display:flex;align-items:center;justify-content:center';
+        ov.innerHTML = '<form style="background:#fff;padding:28px;border-radius:16px;width:min(320px,86vw);text-align:center;font-family:system-ui"><h2 style="margin:0 0 6px">Venta cartas porte</h2><p style="color:#5b6b7c;margin:0 0 16px">Escribe la contraseña</p><input type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;box-sizing:border-box"><button style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:#16324f;color:#fff;font-size:16px">Entrar</button></form>';
+        document.body.appendChild(ov);
+        const inp = ov.querySelector('input'); inp.focus();
+        ov.querySelector('form').onsubmit = e => { e.preventDefault(); const v = inp.value; ov.remove(); res(v); };
+      });
+    }
     if (!clave) throw new Error('Sin contraseña');
     const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
     const partes = await Promise.all([1,2,3].map(async i => {
