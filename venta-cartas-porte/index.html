@@ -294,11 +294,21 @@ const hideTip = () => { tip.style.opacity = 0; };
 // ── carga ──
 async function loadData(flash) {
   try {
+    const clave = sessionStorage.getItem('km0clave') || prompt('Contraseña del tablero:');
+    if (!clave) throw new Error('Sin contraseña');
+    const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
     const partes = await Promise.all([1,2,3].map(async i => {
-      const r = await fetch('datos-' + i + '.json?t=' + Date.now(), { cache: 'no-store' });
+      const r = await fetch('datos-' + i + '.enc?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error('datos-' + i + ' ' + r.status);
-      return r.json();
+      const e = await r.json();
+      const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(e.s), iterations:200000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      let plain;
+      try { plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(e.iv)}, key, b64(e.ct)); }
+      catch (_) { sessionStorage.removeItem('km0clave'); throw new Error('Contraseña incorrecta. Recarga la página e inténtalo de nuevo.'); }
+      return JSON.parse(new TextDecoder().decode(plain));
     }));
+    sessionStorage.setItem('km0clave', clave);
     const j = partes[0];
     j.rows = partes.flatMap(p => p.rows).map(a => ({folio:a[0],fecha:a[1],hora:a[2],origen:a[3],destino:a[4],ruta:a[5],tarifa:a[6],recibido:a[7]}));
     S.data = j; S.byMonth = {};
