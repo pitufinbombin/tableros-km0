@@ -307,8 +307,8 @@ async function loadData(flash) {
     }
     if (!clave) throw new Error('Sin contraseña');
     const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-    const partes = await Promise.all([1,2,3].map(async i => {
-      const r = await fetch('datos-' + i + '.enc?t=' + Date.now(), { cache: 'no-store' });
+    const partes = await Promise.all([1].map(async i => {
+      const r = await fetch('datos.enc?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error('datos-' + i + ' ' + r.status);
       const e = await r.json();
       const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
@@ -316,7 +316,7 @@ async function loadData(flash) {
       let plain;
       try { plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(e.iv)}, key, b64(e.ct)); }
       catch (_) { sessionStorage.removeItem('km0clave'); throw new Error('Contraseña incorrecta. Recarga la página e inténtalo de nuevo.'); }
-      return JSON.parse(new TextDecoder().decode(plain));
+      const ds = new DecompressionStream('gzip'); const buf = await new Response(new Blob([plain]).stream().pipeThrough(ds)).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf));
     }));
     sessionStorage.setItem('km0clave', clave);
     const j = partes[0];
