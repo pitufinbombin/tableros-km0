@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MX53 por dentro</title>
+<script>try{var t=localStorage.getItem("mx53theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#eef3f9;--surface:#fff;--line:#dce5ef;--ink:#12263a;--ink2:#4b6178;--muted:#7d8fa3;--navy:#0c2340;
+--c1:#2f6fed;--c2:#ff7a1a;--c3:#12a87f;--c4:#f2b400;--c5:#e1478f;--warn:#a84a00;--warnbg:#fff0d4;--bad:#b42318;--badbg:#fde7e4;
+--shadow:0 1px 2px rgba(12,35,64,.06),0 8px 24px rgba(12,35,64,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1220;--surface:#111b2e;--line:#22304a;--ink:#e8eef7;--ink2:#a9bad0;--muted:#74869e;--navy:#08162b;
+--c1:#5b8dff;--c2:#ff8f3d;--c3:#2bc9a0;--c4:#f5c02a;--c5:#f06bab;--warn:#f5b455;--warnbg:#3a2c12;--bad:#f2837a;--badbg:#3b1d1a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1220;--surface:#111b2e;--line:#22304a;--ink:#e8eef7;--ink2:#a9bad0;--muted:#74869e;--navy:#08162b;
+--c1:#5b8dff;--c2:#ff8f3d;--c3:#2bc9a0;--c4:#f5c02a;--c5:#f06bab;--warn:#f5b455;--warnbg:#3a2c12;--bad:#f2837a;--badbg:#3b1d1a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Avenir Next","SF Pro Text","Segoe UI",system-ui,sans-serif}
+.hero{background:var(--navy);color:#fff;position:relative;padding:22px 16px 26px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--c1) 0 20%,var(--c2) 20% 40%,var(--c3) 40% 60%,var(--c4) 60% 80%,var(--c5) 80% 100%)}
+.hwrap{max-width:1320px;margin:0 auto}
+.hrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+h1{font-size:30px;font-weight:750;letter-spacing:-.025em;margin:0 0 3px}
+.hero .sub{color:#a9c1dc;font-size:12.5px}
+.hero input,.hero select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);color-scheme:dark}
+.hero input::placeholder{color:#a9c1dc}.hero .dt{color:#a9c1dc}
+.bays-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.bays-t b{font-size:15px}.bays-t span{color:#a9c1dc;font-size:12.5px}
+.bays{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.bay{position:relative;border-radius:12px;padding:10px 12px 11px;min-height:98px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.bay>*{position:relative}.bay .rn{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700}
+.bay .rn i{font-style:normal;background:rgba(0,0,0,.28);color:#fff;border-radius:6px;padding:1px 7px;font-size:13px}
+.bay b{font-size:22px;letter-spacing:-.01em;line-height:1.1}.bay .tt{font-size:13px;font-weight:600}
+.bay.free{background:transparent;border:1.5px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55);box-shadow:none}.bay.free .rn i{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7)}
+.bay.old::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.22) 0 9px,transparent 9px 18px)}
+.bay.old{outline:2px solid #ffd23f;outline-offset:-2px}.bay .flag{position:absolute;right:8px;top:8px;background:#ffd23f;color:#3b2a00;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px}
+.wrap{max-width:1320px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:16px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--hc,var(--c1))}
+.sub{color:var(--ink2);font-size:12.5px}.lead{color:var(--ink2);font-size:12.5px;margin:0 0 12px;max-width:90ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit}
+.dt{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.stale{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:13px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.kpi{--k:var(--ink);border-radius:16px;padding:15px 16px;border:1px solid color-mix(in srgb,var(--k) 28%,var(--line));background:color-mix(in srgb,var(--k) 9%,var(--surface));box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:32px;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:color-mix(in srgb,var(--k) 78%,var(--ink))}.kpi span{color:var(--ink);font-size:12.5px;display:block;margin-top:2px;font-weight:600}.kpi .d{color:var(--ink2);font-size:11.5px;margin-top:3px;font-weight:400}
+.k-in{--k:var(--c1)}.k-ramp{--k:var(--c2)}.k-med{--k:var(--ink)}.k-docs{--k:var(--c5)}.k-work{--k:var(--c3)}.k-stuck{--k:var(--c4)}.k-block{--k:var(--c2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}.scroll{overflow-x:auto}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px}.grid2 .card{margin-bottom:0}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:720px}th{text-align:left;font-weight:700;font-size:11.5px;color:var(--ink2);padding:8px;background:color-mix(in srgb,var(--c1) 7%,var(--surface));white-space:nowrap}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+tr.r{cursor:pointer}tr.r:hover td{background:color-mix(in srgb,var(--c1) 9%,transparent)}
+.caja{font-weight:750}.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip.p{background:color-mix(in srgb,var(--pc) 17%,var(--surface));padding:2px 10px 2px 8px;border-radius:999px;font-weight:650;color:color-mix(in srgb,var(--pc) 50%,var(--ink))}
+.bar{display:flex;gap:2px;height:16px;min-width:130px}.bar i{display:block;border-radius:4px;min-width:3px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:650;white-space:nowrap}.bad{background:var(--badbg);color:var(--bad);border-radius:8px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.mut{color:var(--muted)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.r2{text-align:right}
+.occ{display:inline-block;width:54px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-right:8px;vertical-align:middle;overflow:hidden}.occ i{display:block;height:100%;background:var(--c2);border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin:10px 0 2px}
+.share{margin:12px 0}.share .lbl{font-size:12px;color:var(--ink2);margin-bottom:5px;display:flex;justify-content:space-between;font-weight:600}
+.sbar{display:flex;gap:2px;height:36px}.sbar i{display:flex;align-items:center;justify-content:center;border-radius:6px;font-style:normal;font-size:12.5px;font-weight:700;min-width:2px;overflow:hidden}
+#tip{position:fixed;pointer-events:none;background:#0c2340;color:#fff;padding:8px 11px;border-radius:10px;font-size:12px;display:none;z-index:20;max-width:270px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#dr{position:fixed;inset:0;background:rgba(8,22,43,.55);display:none;justify-content:flex-end;z-index:9}#dr.on{display:flex}
+#dp{background:var(--bg);width:min(600px,100%);height:100%;overflow:auto;padding:18px;border-left:1px solid var(--line)}#dp h1{color:var(--ink);font-size:26px}
+.ev{font-size:12.5px;border-left:3px solid var(--c1);padding:2px 0 2px 9px;margin:5px 0;color:var(--ink2)}
+.note{font-size:12px;color:var(--ink2);margin-top:8px;max-width:110ch}button{cursor:pointer;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:inherit;font-weight:600}
+details summary{cursor:pointer;color:var(--ink2);font-size:12px;margin-top:6px}svg text{fill:var(--ink2);font-size:11px}
+@media(max-width:600px){h1{font-size:24px}.kpi b{font-size:26px}.bay b{font-size:19px}}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.chead h2{margin:0}#thm{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);min-width:42px;padding:8px 11px}#thm:hover{background:rgba(255,255,255,.2)}table.srt th{cursor:pointer;user-select:none}table.srt th:hover{color:var(--ink)}table.srt th[data-sort]{color:var(--c1)}table.srt th[data-sort=asc]::after{content:" ▲";font-size:9px}table.srt th[data-sort=desc]::after{content:" ▼";font-size:9px}.sem{display:inline-flex;align-items:center;gap:7px;font-weight:750;border-radius:999px;padding:2px 11px 2px 8px;white-space:nowrap;background:color-mix(in srgb,var(--sc) 16%,var(--surface));color:color-mix(in srgb,var(--sc) 55%,var(--ink))}.sem i{width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
+.sem.s0{--sc:#12a87f}.sem.s1{--sc:#ff7a1a;background:#ff7a1a;color:#2b1200}.sem.s1 i{background:#2b1200}.sem.s2{--sc:#d92d20;background:#d92d20;color:#fff}.sem.s2 i{background:#fff}.sem.s3{--sc:#000;background:#111318;color:#fff;box-shadow:0 0 0 2px #ff3b30 inset}.sem.s3 i{background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.35)}
+.semlg{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}.semlg .sem{font-size:11px;padding:1px 9px 1px 7px;font-weight:700}</style></head><body><header class="hero"><div class="hwrap"><div class="hrow"><div><h1>MX53 por dentro</h1><div class="sub" id="meta">Cargando…</div></div>
+<div class="ctl"><button id="thm" data-noexp type="button" title="Cambiar tema: automático / claro / oscuro" aria-label="Cambiar tema">🌓</button><input id="q" placeholder="Buscar caja (ej. AR21)" autocomplete="off"><select id="rng"><option value="7">Últimos 7 días</option><option value="14" selected>Últimos 14 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="0">Todo el registro</option><option value="c">Rango personalizado</option></select><label class="dt">Del <input type="date" id="d1"></label><label class="dt">al <input type="date" id="d2"></label></div></div>
+<div class="bays-t"><b>Rampas ahora</b><span id="bayinfo"></span></div><div class="bays" id="tiles"></div></div></header>
+<div class="wrap"><div id="stale"></div>
+<div class="kpis" id="kpis"></div>
+
+<div class="card" id="cardRuta" style="display:none"><h2 style="--hc:var(--c2)">En camino a MX53</h2><p class="lead">Viajes avisados con "Destino mx53" y folio hace menos de 30 min. Pasado ese tiempo se considera que ya llegaron.</p><div class="scroll"><table style="min-width:0"><thead><tr><th>Caja</th><th>Folio</th><th>Avisado</th><th>Hace</th></tr></thead><tbody id="ruta"></tbody></table></div></div>
+<div class="card" id="cardOpen"><div class="chead"><h2 style="--hc:var(--c1)">Cajas dentro de MX53 ahora</h2><button id="dlOpen" data-noexp type="button" title="Descargar esta sección como imagen PNG">⬇ Descargar imagen</button></div><p class="lead">Las rampas con franjas de precaución tienen una caja que lleva más de 48 h sin cambiar de fase. Semáforo de <b>Tiempo dentro</b>: <span class="semlg"><span class="sem s0"><i></i>&lt; 24 h</span><span class="sem s1"><i></i>&gt; 24 h</span><span class="sem s2"><i></i>&gt; 36 h</span><span class="sem s3"><i></i>&gt; 48 h</span></span></p><div class="scroll"><table><thead><tr><th>Caja</th><th>Folio entrada</th><th>Entró</th><th>Tiempo dentro</th><th>Fase actual (patio)</th><th>En esta fase</th><th>Plataforma dice</th><th>Recorrido</th><th></th></tr></thead><tbody id="open"></tbody></table></div>
+<div class="note">"Plataforma dice" es la etapa del viaje en el sistema. Si no coincide con lo que reporta el patio aparece ≠ (la plataforma suele ir atrás de lo que pasa físicamente).</div></div>
+
+<div class="grid2" style="margin-bottom:16px">
+<div class="card"><h2 style="--hc:var(--c2)">¿Dónde se va el tiempo de las cajas?</h2><p class="lead">Horas-caja dentro de MX53 por fase, este periodo contra el anterior.</p><div id="share"></div><div class="legend" id="lg"></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 style="--hc:var(--c3)">La jugada cambió: cajas promedio por fase</h2><select id="gran"><option value="w">Por semana</option><option value="d">Por día</option></select></div><p class="lead">Cuántas cajas hay dentro en promedio, y en qué fase.</p><div id="weekly"></div><details><summary>Ver tabla</summary><div class="scroll" id="wtab"></div></details></div>
+</div>
+
+<div class="card"><h2 style="--hc:var(--c5)">¿Dónde se pierde el tiempo de cada caja? Promedio por fase, por semana</h2><p class="lead">Horas que pasa en cada fase una caja que sale de MX53 esa semana (promedio de sus estancias). La suma de las fases es la estancia promedio. Sirve para ver si el problema pasó de "espera de documentos" a "rampa".</p><div id="fsem"></div><details><summary>Ver tabla (promedio y mediana)</summary><div class="scroll" id="fsemt"></div></details>
+<div class="note">Semana = día en que la caja sale. Las semanas parciales (*) suman pocas estancias y pesa mucho cada caja que estuvo estacionada días en una rampa; la mediana (en la tabla) es menos sensible a esos casos.</div></div>
+<div class="card"><h2 style="--hc:var(--c4)">Tiempo en cada fase, por estancia</h2><p class="lead">Estancias que ya salieron en el periodo. Horas por fase de cada caja (solo cajas que pasaron por la fase).</p>
+<div class="scroll"><table><thead><tr><th>Fase</th><th class="r2">Estancias que la pasan</th><th class="r2">Mediana</th><th class="r2">P85</th><th class="r2">Mediana periodo anterior</th><th class="r2">Cambio</th></tr></thead><tbody id="fases"></tbody></table></div></div>
+
+<div class="card"><h2 style="--hc:var(--c2)">Rampas: uso y bloqueos</h2><p class="lead">Ocupación de cada rampa en el periodo y cuánto dura cada uso completo. Un uso largo (&gt; 48 h) suele ser una caja estacionada en la rampa, no trabajándose.</p>
+<div class="scroll"><table><thead><tr><th>Rampa</th><th class="r2">Ocupación</th><th class="r2">Usos</th><th class="r2">Mediana carga</th><th class="r2">Mediana descarga</th><th class="r2">Usos &gt; 48 h</th><th class="r2">Horas en usos &gt; 48 h</th></tr></thead><tbody id="ramps"></tbody></table></div></div>
+
+<div class="card"><h2 style="--hc:var(--c1)">Historial de estancias <span class="mut" id="hcount"></span></h2><div class="scroll"><table><thead><tr><th>Caja</th><th>Folio entrada</th><th>Entrada</th><th>Folio salida</th><th>Salida</th><th class="r2">Total</th><th class="r2">Espera rampa</th><th class="r2">Descarga</th><th class="r2">Carga</th><th class="r2">Vacía</th><th class="r2">Espera docs</th><th>Recorrido</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="note">Todo sale de los reportes del grupo MX33-MX32-MX53: mensajes del patio (cada cambio de rampa/patio) y los resúmenes ESTATUS MX53. Entrada = primer reporte dentro de MX53; salida = folio de salida, o ≈ estimada entre el último y el primer ESTATUS donde ya no aparece. Un ESTATUS repetido sin cambios puede mantener viva una fase que ya terminó; por eso se marcan las cajas con más de 48 h sin cambio. Clic en una fila para ver el detalle.</div></div>
+</div><div id="dr"><div id="dp"></div></div><div id="tip"></div>
+<script>
+const H=3600e3,DAY=864e5,TZ='America/Mexico_City',$=id=>document.getElementById(id);
+const PH={ESPERA:'Espera de rampa',DESCARGA:'En rampa · descarga',CARGA:'En rampa · carga',VACIA:'Vacía en patio',DOCS:'Cargada · espera documentos'};
+const PHS={ESPERA:'Espera rampa',DESCARGA:'Descarga',CARGA:'Carga',VACIA:'Vacía',DOCS:'Espera docs'};
+const ORD=['ESPERA','DESCARGA','CARGA','VACIA','DOCS'],STACK=['DOCS','VACIA','CARGA','DESCARGA','ESPERA'];
+const MAP={ESPERA_DESCARGA:'ESPERA',ESPERA_CARGA:'ESPERA',PATIO:'ESPERA',RAMPA_DESCARGA:'DESCARGA',RAMPA_CARGA:'CARGA',VACIA:'VACIA',CARGADA_DOCS:'DOCS'};
+const COL={ESPERA:'var(--c1)',DESCARGA:'var(--c2)',CARGA:'var(--c3)',VACIA:'var(--c4)',DOCS:'var(--c5)'};
+const PLAT={wait_download:'Espera descarga',download_colgate:'Descargando',wait_load:'Espera carga',load:'Cargando',wait_docs:'Espera documentos',wait_transit:'En tránsito',complete:'Completado'};
+const OKP={ESPERA:['wait_download','wait_transit'],DESCARGA:['download_colgate','wait_download'],CARGA:['load','wait_load'],VACIA:['wait_load','complete','load'],DOCS:['wait_docs','wait_transit']};
+let D=null,S=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=t=>t?new Date(t).toLocaleString('es-MX',{timeZone:TZ,hour12:false,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const fday=t=>new Date(t).toLocaleDateString('es-MX',{timeZone:TZ,day:'2-digit',month:'short'});
+function dur(ms){if(ms==null||isNaN(ms))return'—';const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=ms/H;if(h<48)return Math.floor(h)+' h '+Math.round((h%1)*60)+' m';const d=Math.floor(h/24);return d+' d '+Math.round(h-d*24)+' h'}
+const hh=ms=>ms>0?(ms/H).toFixed(1):'—';
+const fol=f=>f?f:'<span class="mut">—</span>';
+const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?(a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2):null};
+const pc=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:null};
+const ov=(a,b,f,t)=>Math.max(0,Math.min(b,t)-Math.max(a,f));
+const sem=ms=>{const h=ms/36e5,l=h>48?3:h>36?2:h>24?1:0;return`<span class="sem s${l}" title="${['Menos de 24 h','Más de 24 h','Más de 36 h','Más de 48 h: urgente'][l]}"><i></i>${dur(ms)}</span>`};
+const chip=(ph,ramp)=>`<span class="chip p" style="--pc:${COL[ph]}"><i class="dot" style="background:${COL[ph]}"></i>${PH[ph]}${ramp?' R'+ramp:''}</span>`;
+function segs(){S=[];D.stays.forEach((s,i)=>s.tl.forEach((x,j)=>S.push({i,box:s.caja,ph:MAP[x.status]||'ESPERA',ramp:x.ramp,ts:x.ts,end:x.end,live:s.abierta&&j===s.tl.length-1})))}
+function phHrs(s){const t={};ORD.forEach(p=>t[p]=0);s.tl.forEach(x=>t[MAP[x.status]||'ESPERA']+=x.ms);return t}
+function bar(s){return'<div class="bar">'+s.tl.map(x=>{const p=MAP[x.status]||'ESPERA';return`<i style="flex:${Math.max(x.ms,1)};background:${COL[p]}" title="${PH[p]}${x.ramp?' R'+x.ramp:''}: ${dur(x.ms)}"></i>`}).join('')+'</div>'}
+function platTxt(s){if(!s.plat)return'<span class="mut">—</span>';const ph=MAP[s.estatusActual]||'ESPERA',ok=(OKP[ph]||[]).includes(s.plat.status),l=PLAT[s.plat.status]||s.plat.status;
+ return`<span title="Último cambio en plataforma: ${fd(s.plat.desde)}${s.plat.folio?' · folio '+s.plat.folio:''}">${ok?'':'<span class="warn">≠</span> '}${l} <span class="mut">· ${dur(Date.now()-s.plat.desde)}</span></span>`}
+function sal(s){if(s.abierta)return'<span class="mut">dentro</span>';const m=s.salidaPrec==='evento'?'':'≈ ';return`<span ${s.lo?`title="Entre ${fd(s.lo)} y ${fd(s.hi)}"`:''}>${m}${fd(s.salida)}</span>`}
+function ent(s){const p={previo:'antes del registro: duración mínima',ruta:'inferida: avisaron viaje a MX53 y luego salió; duración máxima',snapshot:'primera vez vista en un ESTATUS (pudo entrar antes)'}[s.entradaPrec];return`<span ${p?`title="${p}"`:''}>${s.entradaPrec==='evento'?'':'≈ '}${fd(s.entrada)}</span>`}
+function tip(html,e){const t=$('tip');t.innerHTML=html;t.style.display='block';const w=t.offsetWidth;t.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';t.style.top=(e.clientY+14)+'px'}
+const untip=()=>$('tip').style.display='none';
+function boxHrs(f,t,flt){const r={};ORD.forEach(p=>r[p]=0);for(const g of S){if(!flt(g.box))continue;r[g.ph]+=ov(g.ts,g.end,f,t)}return r}
+function weekStart(ts){const L=ts-6*H,ds=L-(L%DAY),dow=(new Date(L).getUTCDay()+6)%7;return ds-dow*DAY+6*H}
+const delta=(a,b,u,dec=1)=>b==null||a==null?'':`${a>b?'▲':a<b?'▼':'＝'} ${Math.abs(a-b).toFixed(dec)}${u} vs periodo anterior`;
+function render(){
+ const q=$('q').value.trim().toUpperCase().replace(/[\s-]/g,''),now=Date.now(),rg=getRange(),from=rg.from,to=rg.to,len=to-from,pf=from-len,flt=b=>!q||b.includes(q);
+ const stays=D.stays.filter(s=>flt(s.caja)),open=stays.filter(s=>s.abierta).sort((a,b)=>a.entrada-b.entrada);
+ const cur=boxHrs(from,to,flt),prv=boxHrs(pf,from,flt),sum=o=>ORD.reduce((a,p)=>a+o[p],0),tc=sum(cur),tp=sum(prv);
+ const avgIn=tc/(len),avgInP=tp/(len),hasPrev=tp>0;
+ const closed=(a,b)=>stays.filter(s=>!s.abierta&&s.entradaPrec!=='previo'&&s.salida>=a&&s.salida<b);
+ const cc=closed(from,to),cp=closed(pf,from);
+ const stuck=open.filter(s=>now-s.estatusDesde>48*H);
+ const maxR=Math.max(8,...S.map(g=>g.ramp||0)),occ=open.filter(s=>s.rampaActual&&/^RAMPA/.test(s.estatusActual)),nRamp=new Set(occ.map(s=>s.rampaActual)).size;
+ const rampHrs=S.filter(g=>flt(g.box)&&g.ramp).reduce((a,g)=>a+ov(g.ts,g.end,from,to),0);
+ const w=D.hasta?now-D.hasta:0;$('stale').innerHTML=w>4*H?`<div class="stale">Último reporte del grupo hace ${dur(w)} (${fd(D.hasta)}). Las cajas "dentro" se muestran con el último estado reportado.</div>`:'';
+ $('meta').textContent=`Fuente: reportes de WhatsApp del grupo MX33-MX32-MX53 + etapa de la plataforma · ${D.snapshots} ESTATUS MX53 · último reporte: ${fd(D.hasta)}${D.ia?` · Revisión IA: ${D.ia.ok&&D.ia.generado?`hace ${dur(Date.now()-D.ia.generado)} (+${D.ia.extra} eventos)`:'no disponible, se usa solo el script'}`:''}`;renderRuta();
+ const gr=S.filter(g=>flt(g.box)&&g.ramp&&ov(g.ts,g.end,from,to)>0),rt=gr.reduce((a,g)=>a+ov(g.ts,g.end,from,to),0),rl=gr.filter(g=>g.end-g.ts>48*H).reduce((a,g)=>a+ov(g.ts,g.end,from,to),0);
+ const med_=a=>a.length?dur(med(a.map(s=>s.dur))):'—';
+ $('kpis').innerHTML=[
+  [open.length,'cajas dentro ahora',`promedio del periodo: ${avgIn.toFixed(1)}`],
+  [`${nRamp} de ${maxR}`,'rampas ocupadas ahora',`ocupación del periodo: ${(rampHrs/(maxR*len)*100).toFixed(0)}%`],
+  [med_(cc),'estancia mediana (cerradas)',`${cc.length} estancias · ${med_(cp)} antes`],
+  [(cur.DOCS/(len)).toFixed(1),'cajas esperando documentos (prom.)',(hasPrev?delta(cur.DOCS/(len),prv.DOCS/(len),''):'sin periodo anterior')+` · ahora: ${open.filter(s=>MAP[s.estatusActual]==='DOCS').length}`],
+  [((cur.CARGA+cur.DESCARGA)/(len)).toFixed(1),'cajas en carga o descarga (prom.)',(hasPrev?delta((cur.CARGA+cur.DESCARGA)/(len),(prv.CARGA+prv.DESCARGA)/(len),''):'sin periodo anterior')+` · ahora: ${open.filter(s=>/^RAMPA/.test(s.estatusActual)).length}`],
+  [stuck.length,'cajas con más de 48 h en la misma fase',stuck.map(s=>s.caja).join(', ')||'ninguna'],
+  [rt?Math.round(rl/rt*100)+'%':'—','de las horas de rampa las usan cajas con más de 48 h',`${Math.round(rl/H).toLocaleString()} de ${Math.round(rt/H).toLocaleString()} h-rampa en el periodo`]
+ ].map((k,i)=>`<div class="kpi ${['k-in','k-ramp','k-med','k-docs','k-work','k-stuck','k-block'][i]}"><b>${k[0]}</b><span>${k[1]}</span><div class="d">${k[2]}</div></div>`).join('');
+ // rampas ahora
+ let tl='';for(let n=1;n<=maxR;n++){const s=occ.find(x=>x.rampaActual===n);
+  if(!s){tl+=`<div class="bay free"><div class="rn"><i>R${n}</i> Libre</div><b>&nbsp;</b><div class="tt">&nbsp;</div></div>`;continue}
+  const ph=MAP[s.estatusActual],t=now-s.estatusDesde,old=t>48*H;
+  tl+=`<div class="bay${old?' old':''}" style="background:${COL[ph]};color:${ph==='VACIA'?'#2b2000':'#fff'}"><div class="rn"><i>R${n}</i> ${PHS[ph]}</div>${old?'<span class="flag">+48 h</span>':''}<b>${s.caja}</b><div class="tt">${dur(t)}</div></div>`}
+ $('tiles').innerHTML=tl;$('bayinfo').textContent=`${nRamp} de ${maxR} ocupadas`;
+ $('open').innerHTML=open.map(s=>{const ph=MAP[s.estatusActual]||'ESPERA',t=now-s.estatusDesde,a=t>48*H?`<span class="warn" title="Misma fase reportada desde hace ${dur(t)}; puede estar desactualizado o la caja está estacionada">sin cambio ${dur(t)}</span>`:'';
+  return`<tr class="r" data-c="${s.caja}"><td class="caja">${s.caja}</td><td class="num">${fol(s.folioEntrada)}</td><td class="num">${ent(s)}</td><td class="num">${sem(now-s.entrada)}</td><td>${chip(ph,s.rampaActual)}</td><td class="num">${dur(t)}</td><td>${platTxt(s)}</td><td>${bar(s)}</td><td>${a}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">Sin cajas dentro'+(q?' con ese filtro':'')+'</td></tr>';
+ // reparto del tiempo
+ const rowS=(lab,o,t,extra)=>!t?`<div class="share"><div class="lbl"><span>${lab}</span><span>sin datos en ese periodo</span></div></div>`:`<div class="share"><div class="lbl"><span>${lab}</span><span>${extra}</span></div><div class="sbar">${ORD.map(p=>{const v=o[p]/(t||1)*100;return`<i style="flex:${Math.max(o[p],1)};background:${COL[p]};color:${p==='VACIA'?'#2b2000':'#fff'}" onmousemove="tip('<b>${PH[p]}</b><br>${v.toFixed(0)}% del tiempo · ${(o[p]/H).toFixed(0)} h-caja',event)" onmouseleave="untip()">${v>=8?v.toFixed(0)+'%':''}</i>`}).join('')}</div></div>`;
+ $('share').innerHTML=rowS(`Periodo anterior (${fday(pf)} – ${fday(from-1)})`,prv,tp,`${avgInP.toFixed(1)} cajas en promedio`)+rowS(`Este periodo (${fday(from)} – ${fday(to-1)})`,cur,tc,`${avgIn.toFixed(1)} cajas en promedio`);
+ $('lg').innerHTML=ORD.map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PH[p]}</span>`).join('');
+ weekly(flt,from,to);fasesSemana(flt,from,to);
+ // fases por estancia
+ const stat=a=>{const r={};ORD.forEach(p=>r[p]=[]);let tot=[];a.forEach(s=>{const h=phHrs(s);ORD.forEach(p=>{if(h[p]>6e4)r[p].push(h[p])});tot.push(s.dur)});return{r,tot}};
+ const A=stat(cc),B=stat(cp);
+ const fr=(lab,a,b,n,N,c)=>{const m=med(a),mb=med(b);const d=m!=null&&mb!=null?(m-mb)/H:null;return`<tr><td>${c?`<span class="chip"><i class="dot" style="background:${c}"></i>${lab}</span>`:`<b>${lab}</b>`}</td><td class="r2 num">${n} de ${N}</td><td class="r2 num"><b>${m!=null?dur(m):'—'}</b></td><td class="r2 num">${a.length?dur(pc(a,.85)):'—'}</td><td class="r2 num">${mb!=null?dur(mb):'—'}</td><td class="r2 num">${d==null?'—':(d>0?'▲ +':d<0?'▼ ':'＝ ')+d.toFixed(1)+' h'}</td></tr>`};
+ $('fases').innerHTML=ORD.map(p=>fr(PH[p],A.r[p],B.r[p],A.r[p].length,cc.length,COL[p])).join('')+fr('Estancia total',A.tot,B.tot,cc.length,cc.length,null);
+ // rampas
+ let rr='';for(let n=1;n<=maxR;n++){const g=S.filter(x=>flt(x.box)&&x.ramp===n&&ov(x.ts,x.end,from,to)>0),hrs=g.reduce((a,x)=>a+ov(x.ts,x.end,from,to),0);
+  const done=g.filter(x=>!x.live&&x.ts>=from),mc=med(done.filter(x=>x.ph==='CARGA').map(x=>x.end-x.ts)),md=med(done.filter(x=>x.ph==='DESCARGA').map(x=>x.end-x.ts));
+  const lg=g.filter(x=>x.end-x.ts>48*H);
+  rr+=`<tr><td class="caja">Rampa ${n}</td><td class="r2 num"><span class="occ"><i style="width:${Math.min(100,hrs/(len)*100).toFixed(0)}%"></i></span>${(hrs/(len)*100).toFixed(0)}%</td><td class="r2 num">${g.length}</td><td class="r2 num">${mc!=null?dur(mc):'—'}</td><td class="r2 num">${md!=null?dur(md):'—'}</td><td class="r2 num">${lg.length||'—'}</td><td class="r2 num">${lg.length?dur(lg.reduce((a,x)=>a+ov(x.ts,x.end,from,to),0)):'—'}</td></tr>`}
+ $('ramps').innerHTML=rr;
+ // historial
+ $('hcount').textContent=`· ${cc.length} estancias cerradas en el periodo`;
+ $('hist').innerHTML=cc.sort((a,b)=>b.salida-a.salida).slice(0,300).map(s=>{const h=phHrs(s);return`<tr class="r" data-c="${s.caja}"><td class="caja">${s.caja}</td><td class="num">${fol(s.folioEntrada)}</td><td class="num">${ent(s)}</td><td class="num">${fol(s.folioSalida)}</td><td class="num">${sal(s)}</td><td class="r2 num"><b>${dur(s.dur)}</b></td>${ORD.map(p=>`<td class="r2 num"${h[p]>6e4?` style="background:color-mix(in srgb,${COL[p]} ${Math.min(46,Math.round(h[p]/H/2.2))}%,transparent)"`:''}>${hh(h[p])}</td>`).join('')}<td>${bar(s)}</td></tr>`}).join('')||'<tr><td colspan="12" class="mut">Sin estancias cerradas en el periodo</td></tr>';
+ document.querySelectorAll('tr.r').forEach(r=>r.onclick=()=>detalle(r.dataset.c));
+}
+function weekly(flt,from,to){
+ const dm=$('gran').value==='d',U=dm?DAY:7*DAY,L0=from-6*H,st=dm?L0-(L0%DAY)+6*H:weekStart(from);let rows=[];
+ for(let a=st;a<to;a+=U){const a2=Math.max(a,from),t=Math.min(a+U,to),el=t-a2;if(el<=0)continue;const b=boxHrs(a2,t,flt);rows.push({a,v:Object.fromEntries(ORD.map(p=>[p,b[p]/el])),partial:a<from||a+U>to})}
+ const cut=dm&&rows.length>31;if(cut)rows=rows.slice(-31);const N=rows.length;
+ if(!N){$('weekly').innerHTML='<span class="mut">Sin datos en el rango</span>';$('wtab').innerHTML='';return}
+ const mx=Math.max(1,...rows.map(r=>ORD.reduce((s,p)=>s+r.v[p],0))),step=mx>20?5:mx>10?2:1,top=Math.ceil(mx/step)*step;
+ const W=720,Hh=250,ml=30,mb=26,mt=14,pw=W-ml-8,ph=Hh-mb-mt,bw=Math.min(pw/N*.62,70),y=v=>mt+ph-v/top*ph;
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${ml}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ rows.forEach((r,i)=>{const x=ml+pw/N*i+(pw/N-bw)/2;let acc=0;const tot=ORD.reduce((s,p)=>s+r.v[p],0);
+  const tp=`<b>${dm?'Día':'Semana del'} ${fday(r.a)}${r.partial?' (parcial)':''}</b><br>${ORD.map(p=>`${PH[p]}: ${r.v[p].toFixed(1)}`).join('<br>')}<br><b>Total: ${tot.toFixed(1)} cajas</b>`.replace(/'/g,'&#39;');
+  g+=`<g onmousemove="tip('${tp}',event)" onmouseleave="untip()">`;
+  STACK.forEach(p=>{const h=r.v[p]/top*ph;if(h<=0.3)return;g+=`<rect x="${x}" y="${y(acc+r.v[p])}" width="${bw}" height="${Math.max(h-2,1)}" rx="2" fill="${COL[p]}"/>`;acc+=r.v[p]});
+  g+=`<rect x="${x-4}" y="${mt}" width="${bw+8}" height="${ph}" fill="transparent"/></g><text x="${x+bw/2}" y="${y(tot)-4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${tot.toFixed(1)}</text><text x="${x+bw/2}" y="${Hh-8}" text-anchor="middle">${fday(r.a).replace(' de ','').replace('.','')}</text>`});
+ $('weekly').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Cajas promedio por fase">${g}</svg><div class="legend">${STACK.slice().reverse().map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PH[p]}</span>`).join('')}</div>${cut?'<div class="note">Se muestran los últimos 31 días del rango.</div>':''}`;
+ $('wtab').innerHTML=`<table style="min-width:0"><thead><tr><th>${dm?'Día':'Semana'}</th>${ORD.map(p=>`<th class="r2">${PHS[p]}</th>`).join('')}<th class="r2">Total</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fday(r.a)}${r.partial?' *':''}</td>${ORD.map(p=>`<td class="r2 num">${r.v[p].toFixed(1)}</td>`).join('')}<td class="r2 num"><b>${ORD.reduce((s,p)=>s+r.v[p],0).toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function fasesSemana(flt,from,to){
+ const rows=[];
+ for(let a=weekStart(from);a<to;a+=7*DAY){const a2=Math.max(a,from),t=Math.min(a+7*DAY,to),st=D.stays.filter(s=>flt(s.caja)&&!s.abierta&&s.entradaPrec!=='previo'&&s.salida>=a2&&s.salida<t);if(!st.length)continue;
+  const sum=Object.fromEntries(ORD.map(p=>[p,0])),ls=Object.fromEntries(ORD.map(p=>[p,[]]));
+  st.forEach(s=>{const h=phHrs(s);ORD.forEach(p=>{sum[p]+=h[p];if(h[p]>6e4)ls[p].push(h[p])})});const n=st.length;
+  rows.push({a,n,partial:a<from||a+7*DAY>to,v:Object.fromEntries(ORD.map(p=>[p,sum[p]/n/H])),m:Object.fromEntries(ORD.map(p=>[p,ls[p].length?med(ls[p])/H:null])),tot:st.reduce((x,s)=>x+s.dur,0)/n/H})}
+ const M=rows.length;if(!M){$('fsem').innerHTML='<span class="mut">Sin estancias cerradas en el rango</span>';$('fsemt').innerHTML='';return}
+ const mx=Math.max(...rows.map(r=>r.tot)),step=mx>100?20:mx>50?10:5,top=Math.ceil(mx/step)*step;
+ const W=720,Hh=280,ml=36,mb=40,mt=16,pw=W-ml-8,ph=Hh-mb-mt,bw=Math.min(pw/M*.62,70),y=v=>mt+ph-v/top*ph;
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${ml}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v} h</text>`;
+ rows.forEach((r,i)=>{const x=ml+pw/M*i+(pw/M-bw)/2;let acc=0;const tot=ORD.reduce((q,p)=>q+r.v[p],0);
+  const tp=(`<b>Salidas de la semana del ${fday(r.a)}${r.partial?' (parcial)':''}</b> · ${r.n} cajas<br>`+STACK.slice().reverse().map(p=>`${PH[p]}: <b>${r.v[p].toFixed(1)} h</b>${r.m[p]!=null?` (mediana ${r.m[p].toFixed(1)})`:''}`).join('<br>')+`<br><b>Estancia promedio: ${r.tot.toFixed(1)} h</b>`).replace(/'/g,'&#39;');
+  g+=`<g onmousemove="tip('${tp}',event)" onmouseleave="untip()">`;
+  STACK.forEach(p=>{const h=r.v[p]/top*ph;if(h<=0.3)return;g+=`<rect x="${x}" y="${y(acc+r.v[p])}" width="${bw}" height="${Math.max(h-2,1)}" rx="2" fill="${COL[p]}"/>`;acc+=r.v[p]});
+  g+=`<rect x="${x-4}" y="${mt}" width="${bw+8}" height="${ph}" fill="transparent"/></g><text x="${x+bw/2}" y="${y(tot)-4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${tot.toFixed(0)}</text><text x="${x+bw/2}" y="${Hh-22}" text-anchor="middle">${fday(r.a).replace(' de ','').replace('.','')}</text><text x="${x+bw/2}" y="${Hh-9}" text-anchor="middle" style="fill:var(--muted)">n=${r.n}</text>`});
+ $('fsem').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Horas promedio por fase por estancia, por semana de salida">${g}</svg><div class="legend">${STACK.slice().reverse().map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PH[p]}</span>`).join('')}</div>`;
+ $('fsemt').innerHTML=`<table style="min-width:0"><thead><tr><th>Semana de salida</th><th class="r2">Cajas</th>${ORD.map(p=>`<th class="r2">${PHS[p]} (prom / med)</th>`).join('')}<th class="r2">Estancia prom.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fday(r.a)}${r.partial?' *':''}</td><td class="r2 num">${r.n}</td>${ORD.map(p=>`<td class="r2 num">${r.v[p].toFixed(1)} / ${r.m[p]!=null?r.m[p].toFixed(1):'—'}</td>`).join('')}<td class="r2 num"><b>${r.tot.toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function detalle(c){const ss=D.stays.filter(s=>s.caja===c);
+ $('dp').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h1>${c}</h1><button onclick="$('dr').classList.remove('on')">Cerrar</button></div><div class="sub">${ss.length} estancias en MX53 registradas</div>`+ss.map(s=>{const h=phHrs(s);return`<div class="card" style="margin-top:12px"><b>${fd(s.entrada)} → ${s.abierta?'dentro':fd(s.salida)}</b> · ${dur(s.abierta?Date.now()-s.entrada:s.dur)}${s.destino?` · destino ${esc(s.destino)}`:''}
+ <div class="sub">Folio entrada: ${s.folioEntrada||'—'} · Folio salida: ${s.folioSalida||'—'}</div><div style="margin:8px 0">${bar(s)}</div>
+ <div class="legend">${ORD.filter(p=>h[p]>6e4).map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PHS[p]} <b>${dur(h[p])}</b></span>`).join('')}</div>
+ ${s.plat?`<div class="sub">Plataforma: ${PLAT[s.plat.status]||s.plat.status} desde ${fd(s.plat.desde)}</div>`:''}
+ <table style="min-width:0;margin-top:8px"><tbody>${s.tl.map(x=>{const p=MAP[x.status]||'ESPERA';return`<tr><td>${chip(p,x.ramp)}${x.note?` <span class="mut">${esc(x.note)}</span>`:''}</td><td class="num mut">${fd(x.ts)}</td><td class="num"><b>${dur(x.ms)}</b></td></tr>`}).join('')}</tbody></table>
+ ${(s.ev||[]).map(e=>`<div class="ev"><span class="mut">${fd(e.ts)} · ${esc(e.sender||'')}</span><br>${esc(e.text)}</div>`).join('')}</div>`}).join('');
+ $('dr').classList.add('on')}
+$('dr').onclick=e=>{if(e.target.id==='dr')$('dr').classList.remove('on')};
+const ymd=ts=>new Date(ts-6*H).toISOString().slice(0,10),d0=x=>Date.parse(x+'T00:00:00-06:00');
+function setPreset(){const v=$('rng').value;if(v==='c')return;const now=Date.now();const f=v==='0'?(D&&D.desde?d0(ymd(D.desde)):now-90*DAY):d0(ymd(now))-(+v-1)*DAY;$('d1').value=ymd(f);$('d2').value=ymd(now)}
+function getRange(){const now=Date.now(),f=d0($('d1').value||ymd(now)),t0=d0($('d2').value||ymd(now))+DAY,to=Math.min(t0,now);return{from:f,to:to>f?to:f+DAY}}
+$('q').oninput=render;$('rng').onchange=()=>{setPreset();render()};$('gran').onchange=render;$('d1').onchange=$('d2').onchange=()=>{$('rng').value='c';render()};
+async function load(){try{
+ let clave=sessionStorage.getItem('km0clave');
+ if(!clave){clave=await new Promise(res=>{const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(10,25,40,.92);z-index:9999;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML='<form style="background:#fff;padding:28px;border-radius:16px;width:min(320px,86vw);text-align:center;font-family:system-ui"><h2 style="margin:0 0 6px">MX53 por dentro</h2><p style="color:#5b6b7c;margin:0 0 16px">Escribe la contraseña</p><input type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;box-sizing:border-box"><button style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:#16324f;color:#fff;font-size:16px">Entrar</button></form>';
+  document.body.appendChild(ov);const inp=ov.querySelector('input');inp.focus();
+  ov.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value;ov.remove();res(v)};});}
+ const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+ const partes=await Promise.all([1,2].map(async i=>{
+  const r=await fetch('datos-'+i+'.enc?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('datos-'+i+' '+r.status);
+  const e=await r.json();
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct)));}
+  catch(_){sessionStorage.removeItem('km0clave');throw new Error('Contraseña incorrecta. Recarga la página.');}
+ }));
+ sessionStorage.setItem('km0clave',clave);
+ D=JSON.parse(partes.join(''));const now=Date.now();
+ D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render()}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
+load();setInterval(load,5*60e3);
+
+/* Exportar una sección a PNG sin librerías: se dibuja el DOM en canvas */
+function exportPNG(el,name){
+ const sc=2,cr=el.getBoundingClientRect(),tb=el.querySelector('table');
+ const W=Math.ceil(Math.max(cr.width,tb?tb.getBoundingClientRect().right-cr.left+16:0)),Hh=Math.ceil(cr.height);
+ const cv=document.createElement('canvas');cv.width=W*sc;cv.height=Hh*sc;const c=cv.getContext('2d');c.scale(sc,sc);
+ const rr=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v)||/ \/ 0\)$/.test(v);
+ const bg=getComputedStyle(el).backgroundColor;c.fillStyle=bg;c.fillRect(0,0,W,Hh);
+ const ox=cr.left,oy=cr.top;
+ function walk(n){
+  if(n.nodeType===3){const t=n.textContent;if(!t.trim())return;const cs=getComputedStyle(n.parentNode);
+   c.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.textBaseline='middle';
+   const re=/\S+/g;let m;const r=document.createRange();
+   while((m=re.exec(t))){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(q)c.fillText(m[0],q.left-ox,q.top-oy+q.height/2)}
+   return}
+  if(n.nodeType!==1||n.hasAttribute('data-noexp'))return;
+  const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return;
+  const b=n.getBoundingClientRect();
+  if(!clear(cs.backgroundColor)&&n!==el){c.fillStyle=cs.backgroundColor;rr(b.left-ox,b.top-oy,b.width,b.height,parseFloat(cs.borderTopLeftRadius)||0);c.fill()}
+  if(n.tagName==='H2'){const ps=getComputedStyle(n,'::before');c.fillStyle=ps.backgroundColor;const q=document.createRange();q.selectNodeContents(n);const f=q.getClientRects()[0]||b;rr(b.left-ox,b.top-oy+b.height/2-5,10,10,3);c.fill()}
+  for(const k of n.childNodes)walk(k);
+  const bw=parseFloat(cs.borderBottomWidth);if(bw>0&&cs.borderBottomStyle!=='none'&&n.tagName==='TD'){c.fillStyle=cs.borderBottomColor;c.fillRect(b.left-ox,b.bottom-oy-bw,b.width,bw)}
+ }
+ for(const k of el.childNodes)walk(k);
+ cv.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},'image/png');
+}
+document.getElementById('dlOpen').addEventListener('click',()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');exportPNG(document.getElementById('cardOpen'),`mx53-cajas-dentro-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.png`)});
+
+(function(){const b=document.getElementById('thm'),R=document.documentElement;
+ const get=()=>{try{return localStorage.getItem('mx53theme')||'auto'}catch(e){return 'auto'}};
+ const apply=t=>{if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
+  b.textContent={auto:'🌓',light:'☀️',dark:'🌙'}[t];b.title='Tema: '+{auto:'automático',light:'claro',dark:'oscuro'}[t]+' (clic para cambiar)'};
+ apply(get());
+ b.addEventListener('click',()=>{const n={auto:'light',light:'dark',dark:'auto'}[get()];try{n==='auto'?localStorage.removeItem('mx53theme'):localStorage.setItem('mx53theme',n)}catch(e){}apply(n)});
+})();
+
+/* Ordenar tablas: clic en el encabezado (asc → desc → original) */
+(function(){
+ const MES={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,sept:8,oct:9,nov:10,dic:11};
+ const key=t=>{t=(t||'').replace(/\s+/g,' ').trim();if(!t||/^[—–-]$/.test(t))return null;
+  let m=t.match(/^≈?\s*(\d{1,2})-([a-záéíóú]+)\.?,?\s*(\d{1,2}):(\d{2})/i);
+  if(m&&MES[m[2].toLowerCase()]!==undefined){const n=new Date(),mo=MES[m[2].toLowerCase()];let y=n.getFullYear();if(mo>n.getMonth()+1)y--;return new Date(y,mo,+m[1],+m[3],+m[4]).getTime()}
+  m=t.match(/^(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*(?:m|min))?$/);
+  if(m&&(m[1]||m[2]||m[3]))return (+m[1]||0)*1440+(+m[2]||0)*60+(+m[3]||0);
+  m=t.match(/^[≈~]?\s*([+−-]?)(\d+(?:[.,]\d+)?)/);
+  if(m&&!/^\d+\s*[a-záéíóú]{3,}/i.test(t.replace(/^[+−-]/,''))||m&&/^\d+\s*(estancias|cajas|usos)/i.test(t)){return (m[1]&&m[1]!=='+'?-1:1)*parseFloat(m[2].replace(',','.'))}
+  return t.toLowerCase()};
+ const cmp=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'es',{numeric:true});
+ const ST={};let busy=false;
+ const tkey=t=>[...t.tHead.rows[0].cells].map(c=>c.dataset.l||(c.dataset.l=c.textContent.trim())).join('|');
+ function sortTable(t){const st=ST[tkey(t)],tb=t.tBodies[0];if(!tb)return;const n=t.tHead.rows[0].cells.length;
+  const rows=[...tb.rows];rows.forEach((r,i)=>{if(r.dataset.o===undefined)r.dataset.o=i});
+  const ok=rows.filter(r=>r.cells.length===n),rest=rows.filter(r=>r.cells.length!==n);
+  [...t.tHead.rows[0].cells].forEach((th,i)=>{if(st&&st.c===i)th.dataset.sort=st.d;else delete th.dataset.sort});
+  if(!st)ok.sort((a,b)=>a.dataset.o-b.dataset.o);
+  else{const k=new Map(ok.map(r=>[r,key(r.cells[st.c].textContent)]));const f=st.d==='asc'?1:-1;
+   ok.sort((a,b)=>{const x=k.get(a),y=k.get(b);if(x===null&&y===null)return a.dataset.o-b.dataset.o;if(x===null)return 1;if(y===null)return -1;return f*cmp(x,y)||a.dataset.o-b.dataset.o})}
+  const fr=document.createDocumentFragment();ok.concat(rest).forEach(r=>fr.appendChild(r));tb.appendChild(fr)}
+ function scan(){if(busy)return;busy=true;mo.disconnect();
+  document.querySelectorAll('table').forEach(t=>{if(!t.tHead||!t.tBodies[0]||t.closest('#dp'))return;
+   if(!t.classList.contains('srt')){t.classList.add('srt');[...t.tHead.rows[0].cells].forEach(th=>th.title='Clic para ordenar')}
+   const k=tkey(t);const need=[...t.tBodies[0].rows].some(r=>r.dataset.o===undefined);if(need||ST[k])sortTable(t)});
+  busy=false;mo.observe(document.body,{childList:true,subtree:true})}
+ let raf=0;const mo=new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(scan)});
+ document.addEventListener('click',e=>{const th=e.target.closest('table.srt th');if(!th||!th.closest('thead'))return;
+  const t=th.closest('table'),k=tkey(t),i=th.cellIndex,c=ST[k];
+  if(!c||c.c!==i)ST[k]={c:i,d:'asc'};else if(c.d==='asc')c.d='desc';else delete ST[k];
+  mo.disconnect();sortTable(t);mo.observe(document.body,{childList:true,subtree:true})});
+ scan();
+})();
+
+function renderRuta(){const L=(D&&D.enCamino)||[];const c=document.getElementById('cardRuta');c.style.display=L.length?'':'none';
+ document.getElementById('ruta').innerHTML=L.map(x=>`<tr><td class="caja">${esc(x.caja)}</td><td class="num">${fol(x.folio)}</td><td class="num">${fd(x.ts)}</td><td class="num">${dur(Date.now()-x.ts)}</td></tr>`).join('')}
+</script></body></html>
