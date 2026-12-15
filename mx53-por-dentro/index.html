@@ -229,13 +229,13 @@ async function load(){try{
   document.body.appendChild(ov);const inp=ov.querySelector('input');inp.focus();
   ov.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value;ov.remove();res(v)};});}
  const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
- const partes=await Promise.all([1,2].map(async i=>{
-  const r=await fetch('datos-'+i+'.enc?t='+Date.now(),{cache:'no-store'});
+ const partes=await Promise.all([1].map(async i=>{
+  const r=await fetch('datos.enc?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw new Error('datos-'+i+' '+r.status);
   const e=await r.json();
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct)));}
+  try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct));const ds=new DecompressionStream('gzip');const buf=await new Response(new Blob([plain]).stream().pipeThrough(ds)).arrayBuffer();return new TextDecoder().decode(buf);}
   catch(_){sessionStorage.removeItem('km0clave');throw new Error('Contraseña incorrecta. Recarga la página.');}
  }));
  sessionStorage.setItem('km0clave',clave);
