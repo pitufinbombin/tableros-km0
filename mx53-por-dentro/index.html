@@ -244,7 +244,7 @@ function barrasH(items,color,unidad,fmt){const mx=Math.max(...items.map(i=>i[1])
  for(const[lab,v,nota]of items){const w=Math.max(2,v/mx*380);
   rows+=`<text x="0" y="${y+15}">${lab}</text><rect x="205" y="${y}" width="${w}" height="20" rx="4" fill="${color}"/><text x="${212+w}" y="${y+15}" font-weight="bold">${fmt(v)}${unidad}</text><text x="${212+w+64}" y="${y+15}" opacity=".65">${nota||''}</text>`;y+=34}
  return `<svg viewBox="0 0 900 ${y+8}" width="100%">${rows}</svg>`}
-function renderTiempos(){if(!D)return;
+function renderTiempos(){if(!D)return;if(!D.stays||!D.stays.length){$('tabTiempos').innerHTML='<div class="card"><h2>Tiempos</h2><p class="lead">Sin datos todavía: esperando la sincronización de sobres (cada 5 minutos).</p></div>';return}
  const nov1=Date.parse('2026-11-01T00:00:00-06:00'),now=Date.now();
  const fant=s=>!s.abierta&&s.dur<6*H&&s.salidaPrec!=='evento';
  const ent=D.stays.filter(s=>s.entrada>=nov1&&!fant(s));
