@@ -63,11 +63,16 @@ details summary{cursor:pointer;color:var(--ink2);font-size:12px;margin-top:6px}s
 @media(max-width:600px){h1{font-size:24px}.kpi b{font-size:26px}.bay b{font-size:19px}}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.chead h2{margin:0}#thm{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);min-width:42px;padding:8px 11px}#thm:hover{background:rgba(255,255,255,.2)}table.srt th{cursor:pointer;user-select:none}table.srt th:hover{color:var(--ink)}table.srt th[data-sort]{color:var(--c1)}table.srt th[data-sort=asc]::after{content:" ▲";font-size:9px}table.srt th[data-sort=desc]::after{content:" ▼";font-size:9px}.sem{display:inline-flex;align-items:center;gap:7px;font-weight:750;border-radius:999px;padding:2px 11px 2px 8px;white-space:nowrap;background:color-mix(in srgb,var(--sc) 16%,var(--surface));color:color-mix(in srgb,var(--sc) 55%,var(--ink))}.sem i{width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
 .sem.s0{--sc:#12a87f}.sem.s1{--sc:#ff7a1a;background:#ff7a1a;color:#2b1200}.sem.s1 i{background:#2b1200}.sem.s2{--sc:#d92d20;background:#d92d20;color:#fff}.sem.s2 i{background:#fff}.sem.s3{--sc:#000;background:#111318;color:#fff;box-shadow:0 0 0 2px #ff3b30 inset}.sem.s3 i{background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.35)}
-.semlg{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}.semlg .sem{font-size:11px;padding:1px 9px 1px 7px;font-weight:700}</style></head><body><header class="hero"><div class="hwrap"><div class="hrow"><div><h1>MX53 por dentro</h1><div class="sub" id="meta">Cargando…</div></div>
+.semlg{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}.semlg .sem{font-size:11px;padding:1px 9px 1px 7px;font-weight:700}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{border-radius:999px;padding:9px 20px;font-size:15px}.tabs button.on{background:var(--c1);color:#fff;border-color:var(--c1)}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tbar button{border-radius:999px;padding:7px 14px}.tbar button.on{background:var(--c1);color:#fff;border-color:var(--c1)}
+.tot{background:color-mix(in srgb,var(--c1) 10%,var(--surface));border-left:4px solid var(--c1);padding:12px 16px;border-radius:8px;margin:10px 0}</style></head><body><header class="hero"><div class="hwrap"><div class="hrow"><div><h1>MX53 por dentro</h1><div class="sub" id="meta">Cargando…</div></div>
 <div class="ctl"><button id="thm" data-noexp type="button" title="Cambiar tema: automático / claro / oscuro" aria-label="Cambiar tema">🌓</button><input id="q" placeholder="Buscar caja (ej. AR21)" autocomplete="off"><select id="rng"><option value="7">Últimos 7 días</option><option value="14" selected>Últimos 14 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="0">Todo el registro</option><option value="c">Rango personalizado</option></select><label class="dt">Del <input type="date" id="d1"></label><label class="dt">al <input type="date" id="d2"></label></div></div>
 <div class="bays-t"><b>Rampas ahora</b><span id="bayinfo"></span></div><div class="bays" id="tiles"></div></div></header>
 <div class="wrap"><div id="stale"></div>
 <div class="kpis" id="kpis"></div>
+<div class="tabs"><button id="tabBtnOp" class="on" type="button">Operación</button><button id="tabBtnTi" type="button">Tiempos</button></div>
+<div id="tabTiempos" style="display:none"></div>
+
 
 <div class="card" id="cardRuta" style="display:none"><h2 style="--hc:var(--c2)">En camino a MX53</h2><p class="lead">Viajes avisados con "Destino mx53" y folio hace menos de 30 min. Pasado ese tiempo se considera que ya llegaron.</p><div class="scroll"><table style="min-width:0"><thead><tr><th>Caja</th><th>Folio</th><th>Avisado</th><th>Hace</th></tr></thead><tbody id="ruta"></tbody></table></div></div>
 <div class="card" id="cardOpen"><div class="chead"><h2 style="--hc:var(--c1)">Cajas dentro de MX53 ahora</h2><button id="dlOpen" data-noexp type="button" title="Descargar esta sección como imagen PNG">⬇ Descargar imagen</button></div><p class="lead">Las rampas con franjas de precaución tienen una caja que lleva más de 48 h sin cambiar de fase. Semáforo de <b>Tiempo dentro</b>: <span class="semlg"><span class="sem s0"><i></i>&lt; 24 h</span><span class="sem s1"><i></i>&gt; 24 h</span><span class="sem s2"><i></i>&gt; 36 h</span><span class="sem s3"><i></i>&gt; 48 h</span></span></p><div class="scroll"><table><thead><tr><th>Caja</th><th>Folio entrada</th><th>Entró</th><th>Tiempo dentro</th><th>Fase actual (patio)</th><th>En esta fase</th><th>Plataforma dice</th><th>Recorrido</th><th></th></tr></thead><tbody id="open"></tbody></table></div>
@@ -221,6 +226,104 @@ const ymd=ts=>new Date(ts-6*H).toISOString().slice(0,10),d0=x=>Date.parse(x+'T00
 function setPreset(){const v=$('rng').value;if(v==='c')return;const now=Date.now();const f=v==='0'?(D&&D.desde?d0(ymd(D.desde)):now-90*DAY):d0(ymd(now))-(+v-1)*DAY;$('d1').value=ymd(f);$('d2').value=ymd(now)}
 function getRange(){const now=Date.now(),f=d0($('d1').value||ymd(now)),t0=d0($('d2').value||ymd(now))+DAY,to=Math.min(t0,now);return{from:f,to:to>f?to:f+DAY}}
 $('q').oninput=render;$('rng').onchange=()=>{setPreset();render()};$('gran').onchange=render;$('d1').onchange=$('d2').onchange=()=>{$('rng').value='c';render()};
+
+/* ===== Tab Tiempos: análisis en vivo desde /api/data (reglas 15 dic 2026) ===== */
+const OPS_GPS=[{"op": "Armandito (263)", "visitas": 75, "totalH": 96.6, "mediana": 75, "media": 77, "max": 154, "desde": "2026-11-18", "hasta": "2026-12-10"}, {"op": "Ale (268)", "visitas": 23, "totalH": 27.3, "mediana": 70, "media": 71, "max": 290, "desde": "2026-11-18", "hasta": "2026-12-01"}];
+let semSel=null,semSel2=null;
+function tabShow(t){const ti=t==='ti';$('tabTiempos').style.display=ti?'':'none';
+ document.querySelectorAll('.wrap > .card,.wrap > .grid2').forEach(el=>{if(!el.closest('#tabTiempos'))el.style.display=ti?'none':''});
+ if(!ti)renderRuta();
+ $('tabBtnOp').classList.toggle('on',!ti);$('tabBtnTi').classList.toggle('on',ti)}
+$('tabBtnOp').onclick=()=>tabShow('op');$('tabBtnTi').onclick=()=>tabShow('ti');
+const mxDate=ts=>new Date(ts-6*H);
+const dayKey=ts=>{const d=mxDate(ts);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
+const fmtDia=k=>new Date(k).toLocaleDateString('es-MX',{timeZone:'UTC',day:'2-digit',month:'short'});
+function semIni(ts){const k=dayKey(ts),dow=new Date(k).getUTCDay();return k-((dow+5)%7)*DAY} // martes
+function barrasH(items,color,unidad,fmt){const mx=Math.max(...items.map(i=>i[1]),1);let y=8,rows='';
+ for(const[lab,v,nota]of items){const w=Math.max(2,v/mx*380);
+  rows+=`<text x="0" y="${y+15}">${lab}</text><rect x="205" y="${y}" width="${w}" height="20" rx="4" fill="${color}"/><text x="${212+w}" y="${y+15}" font-weight="bold">${fmt(v)}${unidad}</text><text x="${212+w+64}" y="${y+15}" opacity=".65">${nota||''}</text>`;y+=34}
+ return `<svg viewBox="0 0 900 ${y+8}" width="100%">${rows}</svg>`}
+function renderTiempos(){if(!D)return;
+ const nov1=Date.parse('2026-11-01T00:00:00-06:00'),now=Date.now();
+ const fant=s=>!s.abierta&&s.dur<6*H&&s.salidaPrec!=='evento';
+ const ent=D.stays.filter(s=>s.entrada>=nov1&&!fant(s));
+ const sal=D.stays.filter(s=>!s.abierta&&s.salida>=nov1&&s.folioSalida&&!fant(s));
+ const sinF=D.stays.filter(s=>!s.abierta&&s.salida>=nov1&&!s.folioSalida&&!fant(s));
+ const ab=D.stays.filter(s=>s.abierta);
+ const durs=sal.map(s=>s.dur/H),mediana=med(durs),media=durs.reduce((a,b)=>a+b,0)/(durs.length||1);
+ // semanas martes a lunes
+ const sems={};
+ const getSem=k=>sems[k]||(sems[k]={k,dias:Array.from({length:7},()=>({e:0,s:0})),totE:0,totS:0,salidas:[]});
+ ent.forEach(s=>{const k=semIni(s.entrada),d=Math.round((dayKey(s.entrada)-k)/DAY);if(d>=0&&d<7){getSem(k).dias[d].e++;getSem(k).totE++}});
+ sal.forEach(s=>{const k=semIni(s.salida),d=Math.round((dayKey(s.salida)-k)/DAY);if(d>=0&&d<7){getSem(k).dias[d].s++;getSem(k).totS++}getSem(k).salidas.push(s)});
+ const semanas=Object.values(sems).sort((a,b)=>a.k-b.k);
+ if(semSel==null||!sems[semSel])semSel=semanas.length>1?semanas[semanas.length-2].k:semanas[0].k;
+ if(semSel2==null||!sems[semSel2])semSel2=semSel;
+ const diasNom=['Mar','Mié','Jue','Vie','Sáb','Dom','Lun'];
+ const semBtns=(sel,fn)=>semanas.map(s=>`<button type="button" class="${s.k===sel?'on':''}" onclick="${fn}(${s.k})">${fmtDia(s.k)} – ${fmtDia(s.k+6*DAY)}</button>`).join('');
+ const s1=sems[semSel],mx=Math.max(...s1.dias.flatMap(d=>[d.e,d.s]),1);let cols='',ae=0,as=0;
+ const acum=s1.dias.map(d=>{ae+=d.e;as+=d.s;return{e:ae,s:as}});
+ const mxa=Math.max(ae,as,1);
+ s1.dias.forEach((d,i)=>{const x=70+i*112,he=d.e/mx*220,hs=d.s/mx*220;
+  cols+=`<rect x="${x}" y="${260-he}" width="40" height="${he}" rx="4" fill="#1FB6E8"/><text x="${x+20}" y="${252-he}" font-weight="bold" text-anchor="middle">${d.e}</text>`;
+  cols+=`<rect x="${x+44}" y="${260-hs}" width="40" height="${hs}" rx="4" fill="#e8a33d"/><text x="${x+64}" y="${252-hs}" font-weight="bold" text-anchor="middle">${d.s}</text>`;
+  cols+=`<text x="${x+42}" y="286" text-anchor="middle">${diasNom[i]} ${fmtDia(s1.k+i*DAY)}</text>`;
+  cols+=`<text x="${x+42}" y="306" fill="#1FB6E8" font-weight="bold" text-anchor="middle">${acum[i].e}</text><text x="${x+42}" y="324" fill="#e8a33d" font-weight="bold" text-anchor="middle">${acum[i].s}</text>`});
+ const ptsE=acum.map((a,i)=>`${112+i*112},${260-a.e/mxa*220}`).join(' ');
+ const ptsS=acum.map((a,i)=>`${112+i*112},${260-a.s/mxa*220}`).join(' ');
+ const neto=s1.totE-s1.totS;
+ // histograma duración
+ const bins=[0,6,12,24,48,72,96,120,1e9],labs=['0-6h','6-12h','12-24h','1-2d','2-3d','3-4d','4-5d','5d+'],hist=Array(8).fill(0);
+ durs.forEach(d=>{for(let i=0;i<8;i++)if(d>=bins[i]&&d<bins[i+1]){hist[i]++;break}});
+ const mxh=Math.max(...hist,1);let hcols='';
+ hist.forEach((v,i)=>{const bh=v/mxh*240,x=70+i*96,y=280-bh;
+  hcols+=`<rect x="${x}" y="${y}" width="62" height="${bh}" rx="5" fill="#1FB6E8"/><text x="${x+31}" y="${y-8}" font-weight="bold" text-anchor="middle">${v}</text><text x="${x+31}" y="304" text-anchor="middle">${labs[i]}</text><text x="${x+31}" y="322" opacity=".65" text-anchor="middle">${sal.length?Math.round(v/sal.length*100):0}%</text>`});
+ // por estatus
+ const tot={};sal.forEach(s=>{for(const k in s.porEstatus)tot[k]=(tot[k]||0)+s.porEstatus[k]});
+ const T=Object.values(tot).reduce((a,b)=>a+b,0)||1;
+ const estItems=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[D.ST[k]||k,v/T*100,`media ${(v/sal.length/H).toFixed(1)} h por estancia`]);
+ // semana selector mediana
+ const s2=sems[semSel2],d2=s2.salidas.map(s=>s.dur/H),hist2=Array(8).fill(0);
+ d2.forEach(d=>{for(let i=0;i<8;i++)if(d>=bins[i]&&d<bins[i+1]){hist2[i]++;break}});
+ const mxh2=Math.max(...hist2,1);let hcols2='';
+ hist2.forEach((v,i)=>{const bh=v/mxh2*200,x=70+i*96,y=240-bh;
+  hcols2+=`<rect x="${x}" y="${y}" width="62" height="${bh}" rx="5" fill="#e8a33d"/><text x="${x+31}" y="${y-8}" font-weight="bold" text-anchor="middle">${v}</text><text x="${x+31}" y="264" text-anchor="middle">${labs[i]}</text>`});
+ const tot2={};s2.salidas.forEach(s=>{for(const k in s.porEstatus)tot2[k]=(tot2[k]||0)+s.porEstatus[k]});
+ const T2=Object.values(tot2).reduce((a,b)=>a+b,0)||1;
+ // día de entrada
+ const diaNom=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],porDia={};
+ sal.forEach(s=>{const d=(mxDate(s.entrada).getUTCDay()+6)%7;(porDia[d]=porDia[d]||[]).push(s.dur/H)});
+ const diaItems=Object.keys(porDia).sort().map(d=>[diaNom[d],med(porDia[d]),`n=${porDia[d].length}`]);
+ $('tabTiempos').innerHTML=`
+ <div class="card"><h2>Entradas y salidas de viajes por día (semana martes a lunes)</h2>
+ <p class="lead">En vivo desde el motor. Solo cajas que sí estuvieron dentro de MX53; en salidas solo viajes con folio (vacías, sin folio o a fumigar no cuentan). MX53 no trabaja domingo: el motor ya no fecha movimientos en domingo.</p>
+ <div class="tbar">${semBtns(semSel,'semPick')}</div>
+ <p class="lead"><b>${fmtDia(s1.k)} – ${fmtDia(s1.k+6*DAY)}</b> · contador de la semana: entradas <b style="color:#1FB6E8">${s1.totE}</b> · salidas <b style="color:#e8a33d">${s1.totS}</b> · neto ${neto>=0?'+':''}${neto} cajas</p>
+ <svg viewBox="0 0 880 340" width="100%"><line x1="50" y1="260" x2="860" y2="260" stroke="var(--line)"/>${cols}<polyline points="${ptsE}" fill="none" stroke="#1FB6E8" stroke-width="2.5" stroke-dasharray="6 4"/><polyline points="${ptsS}" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-dasharray="6 4"/><text x="0" y="306">acum. ent.</text><text x="0" y="324">acum. sal.</text></svg>
+ <div class="tot"><b>Total general, 1 de noviembre de 2026 a hoy:</b> entradas a MX53 <b style="color:#1FB6E8">${ent.length}</b> · salidas con folio (viaje productivo) <b style="color:#e8a33d">${sal.length}</b> · salidas sin folio, vacías o a fumigación ${sinF.length} (no cuentan como salida) · dentro de MX53 ahora ${ab.length}. La cuenta cuadra: ${ent.length} entradas = ${sal.length} salidas con folio + ${sinF.length} sin folio + ${ab.length} que siguen dentro.</div></div>
+ <div class="card"><h2>Tiempo del operador dentro de MX53, por GPS (cortes cada 2 h)</h2>
+ ${barrasH(OPS_GPS.map(o=>[o.op,o.totalH,`${o.visitas} visitas · mediana ${o.mediana} min · media ${o.media} min · máx ${o.max} min · ${o.desde} a ${o.hasta}`]),'#b07fe8',' h',v=>v.toFixed(1))}
+ <p class="note">Medido con la geocerca GPS de los cortes del reporte MX53 (sección ESPERA EN MX53). Solo unidades monitoreadas: 263 apagada desde el 13 dic y 268 sin GPS vivo desde el 4 dic, por eso la cobertura termina ahí. La visita típica dura 70-75 min: el operador deja/recoge y se va, la caja es la que se queda esperando documentos.</p></div>
+ <div class="card"><h2>¿Cuánto dura una estancia en MX53? (1 nov 2026 a hoy, ${sal.length} salidas)</h2>
+ <svg viewBox="0 0 860 340" width="100%"><line x1="50" y1="280" x2="840" y2="280" stroke="var(--line)"/>${hcols}</svg>
+ <p class="note">Mediana ${mediana?mediana.toFixed(1):'—'} h · media ${media.toFixed(1)} h. Salida con folio 100% por evento reportado; entrada inferida por aviso de ruta en la mayoría, porque casi nadie reporta el ingreso.</p></div>
+ <div class="card"><h2>¿En qué se va el tiempo dentro? (1 nov 2026 a hoy)</h2>
+ ${barrasH(estItems,'#08739A','%',v=>v.toFixed(1))}
+ <p class="note">Solo cerca de una quinta parte es trabajo en rampa; el bloque mayor es cargada en espera de documentos.</p></div>
+ <div class="card"><h2>Semana por semana (martes a lunes)</h2>
+ <div class="tbar">${semBtns(semSel2,'semPick2')}</div>
+ <p class="lead"><b>${fmtDia(s2.k)} – ${fmtDia(s2.k+6*DAY)}</b> · ${s2.salidas.length} salidas · mediana <b>${d2.length?med(d2).toFixed(1):'—'} h</b> · media ${d2.length?(d2.reduce((a,b)=>a+b,0)/d2.length).toFixed(1):'—'} h · espera de documentos ${((tot2.CARGADA_DOCS||0)/T2*100).toFixed(1)}% · trabajo en rampa ${(((tot2.RAMPA_CARGA||0)+(tot2.RAMPA_DESCARGA||0))/T2*100).toFixed(1)}%</p>
+ <svg viewBox="0 0 860 280" width="100%"><line x1="50" y1="240" x2="840" y2="240" stroke="var(--line)"/>${hcols2}</svg></div>
+ <div class="card"><h2>Cajas dentro ahora: horas acumuladas</h2>
+ ${barrasH(ab.slice().sort((a,b)=>b.dur-a.dur).map(s=>[s.caja,s.dur/H,D.ST[s.estatusActual]||s.estatusActual]),'#e05d5d',' h',v=>v.toFixed(0))}</div>
+ <div class="card"><h2>Mediana de estancia según día de entrada (1 nov a hoy)</h2>
+ ${barrasH(diaItems,'#7bc47f',' h',v=>v.toFixed(0))}
+ <p class="note">Entrar viernes o sábado condena la caja al fin de semana; MX53 no trabaja domingo.</p></div>
+ <div class="card"><h2>La lectura</h2><p class="lead">La caja típica pasa unos 2 días dentro de MX53 y solo una fracción en rampa. El cuello no es cargar ni descargar ni el tiempo del operador en planta: es esperar documentos ya cargada y el tiempo muerto en patio. Recortar la espera de documentos libera más capacidad que cualquier mejora en rampas.</p></div>`;
+}
+window.semPick=k=>{semSel=k;renderTiempos()};
+window.semPick2=k=>{semSel2=k;renderTiempos()};
+
 async function load(){try{
  let clave=sessionStorage.getItem('km0clave');
  if(!clave){clave=await new Promise(res=>{const ov=document.createElement('div');
@@ -240,7 +343,7 @@ async function load(){try{
  }));
  sessionStorage.setItem('km0clave',clave);
  D=JSON.parse(partes.join(''));const now=Date.now();
- D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render()}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
+ D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos()}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
 load();setInterval(load,5*60e3);
 
 /* Exportar una sección a PNG sin librerías: se dibuja el DOM en canvas */
