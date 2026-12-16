@@ -340,12 +340,19 @@ function exportSeccion(btn){const card=btn.closest('.card'),sc=2,W=Math.ceil(car
  cv.width=W*sc;cv.height=Math.ceil(Hh)*sc;c.scale(sc,sc);
  c.fillStyle=surf;c.fillRect(0,0,W,Hh);let y=20;
  const draws=laid.map(it=>new Promise(res=>{const y0=y;
-  if(it.t==='svg'){let s=new XMLSerializer().serializeToString(it.el);
-   const vb=(it.el.getAttribute('viewBox')||'0 0 880 340').split(/\s+/);
-   s=s.replace(/\swidth="100%"/,'').replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+vb[2]+'" height="'+vb[3]+'"').replace(/var\(--line\)/g,'#dce5ef');
-   s=s.replace('>','><style>text{fill:'+ink2+';font:11px system-ui,sans-serif}</style>');
-   const img=new Image();img.onload=()=>{c.drawImage(img,16,y0,W-32,it.hh);res()};
-   img.onerror=()=>res();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);y+=it.hh+14}
+  if(it.t==='svg'){const vb=(it.el.getAttribute('viewBox')||'0 0 880 340').split(/\s+/).map(Number);
+   const sx=(W-32)/vb[2],sy=it.hh/vb[3];c.save();c.translate(16,y0);c.scale(sx,sy);
+   it.el.querySelectorAll('rect,line,polyline,text').forEach(n=>{const g=a=>n.getAttribute(a);
+    if(n.tagName==='rect'){c.fillStyle=g('fill')||'#000';const rx=+g('rx')||0,x=+g('x'),yy=+g('y'),w=+g('width'),h=+g('height');
+     c.beginPath();if(c.roundRect)c.roundRect(x,yy,w,h,rx);else c.rect(x,yy,w,h);c.fill()}
+    else if(n.tagName==='line'){c.strokeStyle=(g('stroke')||'#dce5ef').replace('var(--line)','#dce5ef');c.lineWidth=1;c.beginPath();c.moveTo(+g('x1'),+g('y1'));c.lineTo(+g('x2'),+g('y2'));c.stroke()}
+    else if(n.tagName==='polyline'){c.strokeStyle=g('stroke')||'#000';c.lineWidth=+g('stroke-width')||2;c.setLineDash([6,4]);c.beginPath();
+     g('points').trim().split(/\s+/).forEach((pt,i)=>{const[a,b]=pt.split(',').map(Number);i?c.lineTo(a,b):c.moveTo(a,b)});c.stroke();c.setLineDash([])}
+    else{c.fillStyle=g('fill')||ink2;c.globalAlpha=g('opacity')?+g('opacity'):1;
+     c.font=(g('font-weight')==='bold'?'700 ':'')+'11px system-ui,sans-serif';
+     c.textAlign=g('text-anchor')==='middle'?'center':'left';c.textBaseline='alphabetic';
+     c.fillText(n.textContent,+g('x'),+g('y'));c.globalAlpha=1}});
+   c.restore();y+=it.hh+14;res()}
   else{c.font=it.font;c.fillStyle=it.t==='h2'?ink:ink2;c.textBaseline='top';
    it.lines.forEach((ln,i)=>c.fillText(ln,16,y0+i*it.lh));y+=it.lines.length*it.lh+12;res()}}));
  Promise.all(draws).then(()=>cv.toBlob(bl=>{if(!bl)return;
