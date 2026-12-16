@@ -70,8 +70,8 @@ details summary{cursor:pointer;color:var(--ink2);font-size:12px;margin-top:6px}s
 <div class="bays-t"><b>Rampas ahora</b><span id="bayinfo"></span></div><div class="bays" id="tiles"></div></div></header>
 <div class="wrap"><div id="stale"></div>
 <div class="kpis" id="kpis"></div>
-<div class="tabs"><button id="tabBtnOp" class="on" type="button">Operación</button><button id="tabBtnTi" type="button">Tiempos</button></div>
-<div id="tabTiempos" style="display:none"></div>
+<div class="tabs"><button id="tabBtnTi" class="on" type="button">Tiempos</button><button id="tabBtnOp" type="button">Operación</button></div>
+<div id="tabTiempos"></div>
 
 
 <div class="card" id="cardRuta" style="display:none"><h2 style="--hc:var(--c2)">En camino a MX53</h2><p class="lead">Viajes avisados con "Destino mx53" y folio hace menos de 30 min. Pasado ese tiempo se considera que ya llegaron.</p><div class="scroll"><table style="min-width:0"><thead><tr><th>Caja</th><th>Folio</th><th>Avisado</th><th>Hace</th></tr></thead><tbody id="ruta"></tbody></table></div></div>
@@ -343,7 +343,7 @@ async function load(){try{
  }));
  sessionStorage.setItem('km0clave',clave);
  D=JSON.parse(partes.join(''));const now=Date.now();
- D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos()}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
+ D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos();tabShow('ti')}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
 load();setInterval(load,5*60e3);
 
 /* Exportar una sección a PNG sin librerías: se dibuja el DOM en canvas */
