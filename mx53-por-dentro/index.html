@@ -343,7 +343,7 @@ async function load(){try{
  }));
  sessionStorage.setItem('km0clave',clave);
  D=JSON.parse(partes.join(''));const now=Date.now();
- D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos();tabShow('ti')}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
+ D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos();if(!window._tabInit){window._tabInit=1;tabShow('ti')}}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
 load();setInterval(load,5*60e3);
 
 /* Exportar una sección a PNG sin librerías: se dibuja el DOM en canvas */
