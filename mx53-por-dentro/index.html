@@ -342,15 +342,18 @@ function exportSeccion(btn){const card=btn.closest('.card'),sc=2,W=Math.ceil(car
  const draws=laid.map(it=>new Promise(res=>{const y0=y;
   if(it.t==='svg'){let s=new XMLSerializer().serializeToString(it.el);
    const vb=(it.el.getAttribute('viewBox')||'0 0 880 340').split(/\s+/);
-   s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+vb[2]+'" height="'+vb[3]+'"').replace(/var\(--line\)/g,'#dce5ef');
+   s=s.replace(/\swidth="100%"/,'').replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+vb[2]+'" height="'+vb[3]+'"').replace(/var\(--line\)/g,'#dce5ef');
    s=s.replace('>','><style>text{fill:'+ink2+';font:11px system-ui,sans-serif}</style>');
    const img=new Image();img.onload=()=>{c.drawImage(img,16,y0,W-32,it.hh);res()};
    img.onerror=()=>res();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);y+=it.hh+14}
   else{c.font=it.font;c.fillStyle=it.t==='h2'?ink:ink2;c.textBaseline='top';
    it.lines.forEach((ln,i)=>c.fillText(ln,16,y0+i*it.lh));y+=it.lines.length*it.lh+12;res()}}));
- Promise.all(draws).then(()=>cv.toBlob(bl=>{const a=document.createElement('a');
-  a.href=URL.createObjectURL(bl);a.download='mx53-'+(items[0]?items[0].txt:'seccion').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.png';
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},'image/png'))}
+ Promise.all(draws).then(()=>cv.toBlob(async bl=>{if(!bl)return;
+  const nombre='mx53-'+(items[0]?items[0].txt:'seccion').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.png';
+  const file=new File([bl],nombre,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nombre});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nombre;a.target='_blank';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},'image/png'))}
 
 window.semPick=k=>{semSel=k;renderTiempos()};
 window.semPick2=k=>{semSel2=k;renderTiempos()};
