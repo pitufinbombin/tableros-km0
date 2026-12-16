@@ -247,9 +247,9 @@ function renderTiempos(){if(!D)return;
  const nov1=Date.parse('2026-11-01T00:00:00-06:00'),now=Date.now();
  const fant=s=>!s.abierta&&s.dur<6*H&&s.salidaPrec!=='evento';
  const ent=D.stays.filter(s=>s.entrada>=nov1&&!fant(s));
- const sal=D.stays.filter(s=>!s.abierta&&s.salida>=nov1&&s.folioSalida&&!fant(s));
- const sinF=D.stays.filter(s=>!s.abierta&&s.salida>=nov1&&!s.folioSalida&&!fant(s));
- const ab=D.stays.filter(s=>s.abierta);
+ const sal=D.stays.filter(s=>!s.abierta&&s.entrada>=nov1&&s.salida>=nov1&&s.folioSalida&&!fant(s));
+ const sinF=D.stays.filter(s=>!s.abierta&&s.entrada>=nov1&&s.salida>=nov1&&!s.folioSalida&&!fant(s));
+ const ab=D.stays.filter(s=>s.abierta&&s.entrada>=nov1);
  const durs=sal.map(s=>s.dur/H),mediana=med(durs),media=durs.reduce((a,b)=>a+b,0)/(durs.length||1);
  // semanas martes a lunes
  const sems={};
