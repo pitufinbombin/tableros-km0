@@ -348,13 +348,17 @@ function exportSeccion(btn){const card=btn.closest('.card'),sc=2,W=Math.ceil(car
    img.onerror=()=>res();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);y+=it.hh+14}
   else{c.font=it.font;c.fillStyle=it.t==='h2'?ink:ink2;c.textBaseline='top';
    it.lines.forEach((ln,i)=>c.fillText(ln,16,y0+i*it.lh));y+=it.lines.length*it.lh+12;res()}}));
- Promise.all(draws).then(()=>cv.toBlob(async bl=>{if(!bl)return;
+ Promise.all(draws).then(()=>cv.toBlob(bl=>{if(!bl)return;
   const nombre='mx53-'+(items[0]?items[0].txt:'seccion').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.png';
-  const file=new File([bl],nombre,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nombre});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nombre;a.target='_blank';
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},'image/png'))}
-
+  const url=URL.createObjectURL(bl);
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;overflow:auto;padding:16px;text-align:center';
+  ov.innerHTML='<div style="color:#fff;font:600 15px system-ui;margin:6px 0 12px">Mantén presionada la imagen para guardarla o compartirla</div>'
+   +'<img src="'+url+'" style="max-width:100%;border-radius:10px;background:#fff">'
+   +'<div style="margin:14px 0"><a href="'+url+'" download="'+nombre+'" style="display:inline-block;background:#1FB6E8;color:#fff;font:700 15px system-ui;padding:10px 20px;border-radius:999px;text-decoration:none;margin-right:8px">⬇ Descargar</a>'
+   +'<button type="button" style="background:#fff;color:#12263a;font:700 15px system-ui;padding:10px 20px;border-radius:999px;border:0">Cerrar</button></div>';
+  ov.querySelector('button').onclick=()=>{ov.remove();URL.revokeObjectURL(url)};
+  document.body.appendChild(ov)},'image/png'))}
 window.semPick=k=>{semSel=k;renderTiempos()};
 window.semPick2=k=>{semSel2=k;renderTiempos()};
 
