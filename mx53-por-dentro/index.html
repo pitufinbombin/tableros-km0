@@ -202,4 +202,266 @@ function fasesSemana(flt,from,to){
   const sum=Object.fromEntries(ORD.map(p=>[p,0])),ls=Object.fromEntries(ORD.map(p=>[p,[]]));
   st.forEach(s=>{const h=phHrs(s);ORD.forEach(p=>{sum[p]+=h[p];if(h[p]>6e4)ls[p].push(h[p])})});const n=st.length;
   rows.push({a,n,partial:a<from||a+7*DAY>to,v:Object.fromEntries(ORD.map(p=>[p,sum[p]/n/H])),m:Object.fromEntries(ORD.map(p=>[p,ls[p].length?med(ls[p])/H:null])),tot:st.reduce((x,s)=>x+s.dur,0)/n/H})}
- const M=rows.length;if(!M){$('fsem').innerHTML=
+ const M=rows.length;if(!M){$('fsem').innerHTML='<span class="mut">Sin estancias cerradas en el rango</span>';$('fsemt').innerHTML='';return}
+ const mx=Math.max(...rows.map(r=>r.tot)),step=mx>100?20:mx>50?10:5,top=Math.ceil(mx/step)*step;
+ const W=720,Hh=280,ml=36,mb=40,mt=16,pw=W-ml-8,ph=Hh-mb-mt,bw=Math.min(pw/M*.62,70),y=v=>mt+ph-v/top*ph;
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${ml}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v} h</text>`;
+ rows.forEach((r,i)=>{const x=ml+pw/M*i+(pw/M-bw)/2;let acc=0;const tot=ORD.reduce((q,p)=>q+r.v[p],0);
+  const tp=(`<b>Salidas de la semana del ${fday(r.a)}${r.partial?' (parcial)':''}</b> · ${r.n} cajas<br>`+STACK.slice().reverse().map(p=>`${PH[p]}: <b>${r.v[p].toFixed(1)} h</b>${r.m[p]!=null?` (mediana ${r.m[p].toFixed(1)})`:''}`).join('<br>')+`<br><b>Estancia promedio: ${r.tot.toFixed(1)} h</b>`).replace(/'/g,'&#39;');
+  g+=`<g onmousemove="tip('${tp}',event)" onmouseleave="untip()">`;
+  STACK.forEach(p=>{const h=r.v[p]/top*ph;if(h<=0.3)return;g+=`<rect x="${x}" y="${y(acc+r.v[p])}" width="${bw}" height="${Math.max(h-2,1)}" rx="2" fill="${COL[p]}"/>`;acc+=r.v[p]});
+  g+=`<rect x="${x-4}" y="${mt}" width="${bw+8}" height="${ph}" fill="transparent"/></g><text x="${x+bw/2}" y="${y(tot)-4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${tot.toFixed(0)}</text><text x="${x+bw/2}" y="${Hh-22}" text-anchor="middle">${fday(r.a).replace(' de ','').replace('.','')}</text><text x="${x+bw/2}" y="${Hh-9}" text-anchor="middle" style="fill:var(--muted)">n=${r.n}</text>`});
+ $('fsem').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Horas promedio por fase por estancia, por semana de salida">${g}</svg><div class="legend">${STACK.slice().reverse().map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PH[p]}</span>`).join('')}</div>`;
+ $('fsemt').innerHTML=`<table style="min-width:0"><thead><tr><th>Semana de salida</th><th class="r2">Cajas</th>${ORD.map(p=>`<th class="r2">${PHS[p]} (prom / med)</th>`).join('')}<th class="r2">Estancia prom.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fday(r.a)}${r.partial?' *':''}</td><td class="r2 num">${r.n}</td>${ORD.map(p=>`<td class="r2 num">${r.v[p].toFixed(1)} / ${r.m[p]!=null?r.m[p].toFixed(1):'—'}</td>`).join('')}<td class="r2 num"><b>${r.tot.toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
+}
+function detalle(c){const ss=D.stays.filter(s=>s.caja===c);
+ $('dp').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h1>${c}</h1><button onclick="$('dr').classList.remove('on')">Cerrar</button></div><div class="sub">${ss.length} estancias en MX53 registradas</div>`+ss.map(s=>{const h=phHrs(s);return`<div class="card" style="margin-top:12px"><b>${fd(s.entrada)} → ${s.abierta?'dentro':fd(s.salida)}</b> · ${dur(s.abierta?Date.now()-s.entrada:s.dur)}${s.destino?` · destino ${esc(s.destino)}`:''}
+ <div class="sub">Folio entrada: ${s.folioEntrada||'—'} · Folio salida: ${s.folioSalida||'—'}</div><div style="margin:8px 0">${bar(s)}</div>
+ <div class="legend">${ORD.filter(p=>h[p]>6e4).map(p=>`<span class="chip"><i class="dot" style="background:${COL[p]}"></i>${PHS[p]} <b>${dur(h[p])}</b></span>`).join('')}</div>
+ ${s.plat?`<div class="sub">Plataforma: ${PLAT[s.plat.status]||s.plat.status} desde ${fd(s.plat.desde)}</div>`:''}
+ <table style="min-width:0;margin-top:8px"><tbody>${s.tl.map(x=>{const p=MAP[x.status]||'ESPERA';return`<tr><td>${chip(p,x.ramp)}${x.note?` <span class="mut">${esc(x.note)}</span>`:''}</td><td class="num mut">${fd(x.ts)}</td><td class="num"><b>${dur(x.ms)}</b></td></tr>`}).join('')}</tbody></table>
+ ${(s.ev||[]).map(e=>`<div class="ev"><span class="mut">${fd(e.ts)} · ${esc(e.sender||'')}</span><br>${esc(e.text)}</div>`).join('')}</div>`}).join('');
+ $('dr').classList.add('on')}
+$('dr').onclick=e=>{if(e.target.id==='dr')$('dr').classList.remove('on')};
+const ymd=ts=>new Date(ts-6*H).toISOString().slice(0,10),d0=x=>Date.parse(x+'T00:00:00-06:00');
+function setPreset(){const v=$('rng').value;if(v==='c')return;const now=Date.now();const f=v==='0'?(D&&D.desde?d0(ymd(D.desde)):now-90*DAY):d0(ymd(now))-(+v-1)*DAY;$('d1').value=ymd(f);$('d2').value=ymd(now)}
+function getRange(){const now=Date.now(),f=d0($('d1').value||ymd(now)),t0=d0($('d2').value||ymd(now))+DAY,to=Math.min(t0,now);return{from:f,to:to>f?to:f+DAY}}
+$('q').oninput=render;$('rng').onchange=()=>{setPreset();render()};$('gran').onchange=render;$('d1').onchange=$('d2').onchange=()=>{$('rng').value='c';render()};
+
+/* ===== Tab Tiempos: análisis en vivo desde /api/data (reglas 15 dic 2026) ===== */
+const OPS_GPS=[{"op": "Armandito (263)", "visitas": 75, "totalH": 96.6, "mediana": 75, "media": 77, "max": 154, "desde": "2026-11-18", "hasta": "2026-12-10"}, {"op": "Ale (268)", "visitas": 23, "totalH": 27.3, "mediana": 70, "media": 71, "max": 290, "desde": "2026-11-18", "hasta": "2026-12-01"}];
+let semSel=null,semSel2=null;
+function tabShow(t){const ti=t==='ti';$('tabTiempos').style.display=ti?'':'none';
+ document.querySelectorAll('.wrap > .card,.wrap > .grid2').forEach(el=>{if(!el.closest('#tabTiempos'))el.style.display=ti?'none':''});
+ if(!ti)renderRuta();
+ $('tabBtnOp').classList.toggle('on',!ti);$('tabBtnTi').classList.toggle('on',ti)}
+$('tabBtnOp').onclick=()=>tabShow('op');$('tabBtnTi').onclick=()=>tabShow('ti');
+const mxDate=ts=>new Date(ts-6*H);
+const dayKey=ts=>{const d=mxDate(ts);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
+const fmtDia=k=>new Date(k).toLocaleDateString('es-MX',{timeZone:'UTC',day:'2-digit',month:'short'});
+function semIni(ts){const k=dayKey(ts),dow=new Date(k).getUTCDay();return k-((dow+5)%7)*DAY} // martes
+function barrasH(items,color,unidad,fmt){const mx=Math.max(...items.map(i=>i[1]),1);let y=8,rows='';
+ for(const[lab,v,nota]of items){const w=Math.max(2,v/mx*380);
+  rows+=`<text x="0" y="${y+15}">${lab}</text><rect x="205" y="${y}" width="${w}" height="20" rx="4" fill="${color}"/><text x="${212+w}" y="${y+15}" font-weight="bold">${fmt(v)}${unidad}</text><text x="${212+w+64}" y="${y+15}" opacity=".65">${nota||''}</text>`;y+=34}
+ return `<svg viewBox="0 0 900 ${y+8}" width="100%">${rows}</svg>`}
+function renderTiempos(){if(!D)return;if(!D.stays||!D.stays.length){$('tabTiempos').innerHTML='<div class="card"><h2>Tiempos</h2><p class="lead">Sin datos todavía: esperando la sincronización de sobres (cada 5 minutos).</p></div>';return}
+ const nov1=Date.parse('2026-11-01T00:00:00-06:00'),now=Date.now();
+ const fant=s=>!s.abierta&&s.dur<6*H&&s.salidaPrec!=='evento';
+ const ent=D.stays.filter(s=>s.entrada>=nov1&&!fant(s));
+ const sal=D.stays.filter(s=>!s.abierta&&s.entrada>=nov1&&s.salida>=nov1&&s.folioSalida&&!fant(s));
+ const sinF=D.stays.filter(s=>!s.abierta&&s.entrada>=nov1&&s.salida>=nov1&&!s.folioSalida&&!fant(s));
+ const ab=D.stays.filter(s=>s.abierta&&s.entrada>=nov1);
+ const durs=sal.map(s=>s.dur/H),mediana=med(durs),media=durs.reduce((a,b)=>a+b,0)/(durs.length||1);
+ // semanas martes a lunes
+ const sems={};
+ const getSem=k=>sems[k]||(sems[k]={k,dias:Array.from({length:7},()=>({e:0,s:0})),totE:0,totS:0,salidas:[]});
+ ent.forEach(s=>{const k=semIni(s.entrada),d=Math.round((dayKey(s.entrada)-k)/DAY);if(d>=0&&d<7){getSem(k).dias[d].e++;getSem(k).totE++}});
+ sal.forEach(s=>{const k=semIni(s.salida),d=Math.round((dayKey(s.salida)-k)/DAY);if(d>=0&&d<7){getSem(k).dias[d].s++;getSem(k).totS++}getSem(k).salidas.push(s)});
+ const semanas=Object.values(sems).sort((a,b)=>a.k-b.k);
+ if(semSel==null||!sems[semSel])semSel=semanas.length>1?semanas[semanas.length-2].k:semanas[0].k;
+ if(semSel2==null||!sems[semSel2])semSel2=semSel;
+ const diasNom=['Mar','Mié','Jue','Vie','Sáb','Dom','Lun'];
+ const semBtns=(sel,fn)=>semanas.map(s=>`<button type="button" class="${s.k===sel?'on':''}" onclick="${fn}(${s.k})">${fmtDia(s.k)} – ${fmtDia(s.k+6*DAY)}</button>`).join('');
+ const s1=sems[semSel],mx=Math.max(...s1.dias.flatMap(d=>[d.e,d.s]),1);let cols='',ae=0,as=0;
+ const acum=s1.dias.map(d=>{ae+=d.e;as+=d.s;return{e:ae,s:as}});
+ const mxa=Math.max(ae,as,1);
+ s1.dias.forEach((d,i)=>{const x=70+i*112,he=d.e/mx*220,hs=d.s/mx*220;
+  cols+=`<rect x="${x}" y="${260-he}" width="40" height="${he}" rx="4" fill="#1FB6E8"/><text x="${x+20}" y="${252-he}" font-weight="bold" text-anchor="middle">${d.e}</text>`;
+  cols+=`<rect x="${x+44}" y="${260-hs}" width="40" height="${hs}" rx="4" fill="#e8a33d"/><text x="${x+64}" y="${252-hs}" font-weight="bold" text-anchor="middle">${d.s}</text>`;
+  cols+=`<text x="${x+42}" y="286" text-anchor="middle">${diasNom[i]} ${fmtDia(s1.k+i*DAY)}</text>`;
+  cols+=`<text x="${x+42}" y="306" fill="#1FB6E8" font-weight="bold" text-anchor="middle">${acum[i].e}</text><text x="${x+42}" y="324" fill="#e8a33d" font-weight="bold" text-anchor="middle">${acum[i].s}</text>`});
+ const ptsE=acum.map((a,i)=>`${112+i*112},${260-a.e/mxa*220}`).join(' ');
+ const ptsS=acum.map((a,i)=>`${112+i*112},${260-a.s/mxa*220}`).join(' ');
+ const neto=s1.totE-s1.totS;
+ // histograma duración
+ const bins=[0,6,12,24,48,72,96,120,1e9],labs=['0-6h','6-12h','12-24h','1-2d','2-3d','3-4d','4-5d','5d+'],hist=Array(8).fill(0);
+ durs.forEach(d=>{for(let i=0;i<8;i++)if(d>=bins[i]&&d<bins[i+1]){hist[i]++;break}});
+ const mxh=Math.max(...hist,1);let hcols='';
+ hist.forEach((v,i)=>{const bh=v/mxh*240,x=70+i*96,y=280-bh;
+  hcols+=`<rect x="${x}" y="${y}" width="62" height="${bh}" rx="5" fill="#1FB6E8"/><text x="${x+31}" y="${y-8}" font-weight="bold" text-anchor="middle">${v}</text><text x="${x+31}" y="304" text-anchor="middle">${labs[i]}</text><text x="${x+31}" y="322" opacity=".65" text-anchor="middle">${sal.length?Math.round(v/sal.length*100):0}%</text>`});
+ // por estatus
+ const tot={};sal.forEach(s=>{for(const k in s.porEstatus)tot[k]=(tot[k]||0)+s.porEstatus[k]});
+ const T=Object.values(tot).reduce((a,b)=>a+b,0)||1;
+ const estItems=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[D.ST[k]||k,v/T*100,`media ${(v/sal.length/H).toFixed(1)} h por estancia`]);
+ // semana selector mediana
+ const s2=sems[semSel2],d2=s2.salidas.map(s=>s.dur/H),hist2=Array(8).fill(0);
+ d2.forEach(d=>{for(let i=0;i<8;i++)if(d>=bins[i]&&d<bins[i+1]){hist2[i]++;break}});
+ const mxh2=Math.max(...hist2,1);let hcols2='';
+ hist2.forEach((v,i)=>{const bh=v/mxh2*200,x=70+i*96,y=240-bh;
+  hcols2+=`<rect x="${x}" y="${y}" width="62" height="${bh}" rx="5" fill="#e8a33d"/><text x="${x+31}" y="${y-8}" font-weight="bold" text-anchor="middle">${v}</text><text x="${x+31}" y="264" text-anchor="middle">${labs[i]}</text>`});
+ const tot2={};s2.salidas.forEach(s=>{for(const k in s.porEstatus)tot2[k]=(tot2[k]||0)+s.porEstatus[k]});
+ const T2=Object.values(tot2).reduce((a,b)=>a+b,0)||1;
+ // día de entrada
+ const diaNom=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],porDia={};
+ sal.forEach(s=>{const d=(mxDate(s.entrada).getUTCDay()+6)%7;(porDia[d]=porDia[d]||[]).push(s.dur/H)});
+ const diaItems=Object.keys(porDia).sort().map(d=>[diaNom[d],med(porDia[d]),`n=${porDia[d].length}`]);
+ $('tabTiempos').innerHTML=`
+ <div class="card"><div class="chead"><h2>Entradas y salidas de viajes por día (semana martes a lunes)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ <p class="lead">En vivo desde el motor. Solo cajas que sí estuvieron dentro de MX53; en salidas solo viajes con folio (vacías, sin folio o a fumigar no cuentan). MX53 no trabaja domingo: el motor ya no fecha movimientos en domingo.</p>
+ <div class="tbar">${semBtns(semSel,'semPick')}</div>
+ <p class="lead"><b>${fmtDia(s1.k)} – ${fmtDia(s1.k+6*DAY)}</b> · contador de la semana: entradas <b style="color:#1FB6E8">${s1.totE}</b> · salidas <b style="color:#e8a33d">${s1.totS}</b> · neto ${neto>=0?'+':''}${neto} cajas</p>
+ <svg viewBox="0 0 880 340" width="100%"><line x1="50" y1="260" x2="860" y2="260" stroke="var(--line)"/>${cols}<polyline points="${ptsE}" fill="none" stroke="#1FB6E8" stroke-width="2.5" stroke-dasharray="6 4"/><polyline points="${ptsS}" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-dasharray="6 4"/><text x="0" y="306">acum. ent.</text><text x="0" y="324">acum. sal.</text></svg>
+ <div class="tot"><b>Total general, 1 de noviembre de 2026 a hoy:</b> entradas a MX53 <b style="color:#1FB6E8">${ent.length}</b> · salidas con folio (viaje productivo) <b style="color:#e8a33d">${sal.length}</b> · salidas sin folio, vacías o a fumigación ${sinF.length} (no cuentan como salida) · dentro de MX53 ahora ${ab.length}. La cuenta cuadra: ${ent.length} entradas = ${sal.length} salidas con folio + ${sinF.length} sin folio + ${ab.length} que siguen dentro.</div></div>
+ <div class="card"><div class="chead"><h2>Tiempo del operador dentro de MX53, por GPS (cortes cada 2 h)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ ${barrasH(OPS_GPS.map(o=>[o.op,o.totalH,`${o.visitas} visitas · mediana ${o.mediana} min · media ${o.media} min · máx ${o.max} min · ${o.desde} a ${o.hasta}`]),'#b07fe8',' h',v=>v.toFixed(1))}
+ <p class="note">Medido con la geocerca GPS de los cortes del reporte MX53 (sección ESPERA EN MX53). Solo unidades monitoreadas: 263 apagada desde el 13 dic y 268 sin GPS vivo desde el 4 dic, por eso la cobertura termina ahí. La visita típica dura 70-75 min: el operador deja/recoge y se va, la caja es la que se queda esperando documentos.</p></div>
+ <div class="card"><div class="chead"><h2>¿Cuánto dura una estancia en MX53? (1 nov 2026 a hoy, ${sal.length} salidas)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ <svg viewBox="0 0 860 340" width="100%"><line x1="50" y1="280" x2="840" y2="280" stroke="var(--line)"/>${hcols}</svg>
+ <p class="note">Mediana ${mediana?mediana.toFixed(1):'—'} h · media ${media.toFixed(1)} h. Salida con folio 100% por evento reportado; entrada inferida por aviso de ruta en la mayoría, porque casi nadie reporta el ingreso.</p></div>
+ <div class="card"><div class="chead"><h2>¿En qué se va el tiempo dentro? (1 nov 2026 a hoy)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ ${barrasH(estItems,'#08739A','%',v=>v.toFixed(1))}
+ <p class="note">Solo cerca de una quinta parte es trabajo en rampa; el bloque mayor es cargada en espera de documentos.</p></div>
+ <div class="card"><div class="chead"><h2>Semana por semana (martes a lunes)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ <div class="tbar">${semBtns(semSel2,'semPick2')}</div>
+ <p class="lead"><b>${fmtDia(s2.k)} – ${fmtDia(s2.k+6*DAY)}</b> · ${s2.salidas.length} salidas · mediana <b>${d2.length?med(d2).toFixed(1):'—'} h</b> · media ${d2.length?(d2.reduce((a,b)=>a+b,0)/d2.length).toFixed(1):'—'} h · espera de documentos ${((tot2.CARGADA_DOCS||0)/T2*100).toFixed(1)}% · trabajo en rampa ${(((tot2.RAMPA_CARGA||0)+(tot2.RAMPA_DESCARGA||0))/T2*100).toFixed(1)}%</p>
+ <svg viewBox="0 0 860 280" width="100%"><line x1="50" y1="240" x2="840" y2="240" stroke="var(--line)"/>${hcols2}</svg></div>
+ <div class="card"><div class="chead"><h2>Cajas dentro ahora: horas acumuladas</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ ${barrasH(ab.slice().sort((a,b)=>b.dur-a.dur).map(s=>[s.caja,s.dur/H,D.ST[s.estatusActual]||s.estatusActual]),'#e05d5d',' h',v=>v.toFixed(0))}</div>
+ <div class="card"><div class="chead"><h2>Mediana de estancia según día de entrada (1 nov a hoy)</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div>
+ ${barrasH(diaItems,'#7bc47f',' h',v=>v.toFixed(0))}
+ <p class="note">Entrar viernes o sábado condena la caja al fin de semana; MX53 no trabaja domingo.</p></div>
+ <div class="card"><div class="chead"><h2>La lectura</h2><button class="dlbtn" data-noexp type="button" title="Exportar esta sección como imagen PNG" onclick="exportSeccion(this)">⬇ Descargar imagen</button></div><p class="lead">La caja típica pasa unos 2 días dentro de MX53 y solo una fracción en rampa. El cuello no es cargar ni descargar ni el tiempo del operador en planta: es esperar documentos ya cargada y el tiempo muerto en patio. Recortar la espera de documentos libera más capacidad que cualquier mejora en rampas.</p></div>`;
+}
+
+/* Exportar una sección del tab Tiempos como PNG (SVG + textos) */
+function exportSeccion(btn){const card=btn.closest('.card'),sc=2,W=Math.ceil(card.getBoundingClientRect().width);
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim()||'#12263a',ink2=cs.getPropertyValue('--ink2').trim()||'#4b6178',surf=cs.getPropertyValue('--surface').trim()||'#fff';
+ const items=[];
+ card.querySelectorAll(':scope > h2,:scope > .chead h2,:scope > p,:scope > svg,:scope > .tot').forEach(el=>{
+  if(el.tagName==='svg'){const r=el.getBoundingClientRect();items.push({t:'svg',el,w:r.width,h:r.height})}
+  else items.push({t:el.tagName==='H2'?'h2':'p',txt:el.innerText.trim(),tot:el.classList.contains('tot')})});
+ const cv=document.createElement('canvas'),c=cv.getContext('2d');
+ const wrap=(txt,font,maxW)=>{c.font=font;const words=txt.split(/\s+/),lines=[];let line='';
+  for(const w of words){const test=line?line+' '+w:w;if(c.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}
+  if(line)lines.push(line);return lines};
+ let Hh=28;const laid=items.map(it=>{if(it.t==='svg'){const h=it.h*(W-32)/it.w;Hh+=h+14;return{...it,hh:h}}
+  const font=it.t==='h2'?'700 20px system-ui,sans-serif':'15px system-ui,sans-serif';
+  const lines=wrap(it.txt,font,W-32),lh=it.t==='h2'?26:22;Hh+=lines.length*lh+12;return{...it,lines,font,lh}});
+ cv.width=W*sc;cv.height=Math.ceil(Hh)*sc;c.scale(sc,sc);
+ c.fillStyle=surf;c.fillRect(0,0,W,Hh);let y=20;
+ const draws=laid.map(it=>new Promise(res=>{const y0=y;
+  if(it.t==='svg'){const vb=(it.el.getAttribute('viewBox')||'0 0 880 340').split(/\s+/).map(Number);
+   const sx=(W-32)/vb[2],sy=it.hh/vb[3];c.save();c.translate(16,y0);c.scale(sx,sy);
+   it.el.querySelectorAll('rect,line,polyline,text').forEach(n=>{const g=a=>n.getAttribute(a);
+    if(n.tagName==='rect'){c.fillStyle=g('fill')||'#000';const rx=+g('rx')||0,x=+g('x'),yy=+g('y'),w=+g('width'),h=+g('height');
+     c.beginPath();if(c.roundRect)c.roundRect(x,yy,w,h,rx);else c.rect(x,yy,w,h);c.fill()}
+    else if(n.tagName==='line'){c.strokeStyle=(g('stroke')||'#dce5ef').replace('var(--line)','#dce5ef');c.lineWidth=1;c.beginPath();c.moveTo(+g('x1'),+g('y1'));c.lineTo(+g('x2'),+g('y2'));c.stroke()}
+    else if(n.tagName==='polyline'){c.strokeStyle=g('stroke')||'#000';c.lineWidth=+g('stroke-width')||2;c.setLineDash([6,4]);c.beginPath();
+     g('points').trim().split(/\s+/).forEach((pt,i)=>{const[a,b]=pt.split(',').map(Number);i?c.lineTo(a,b):c.moveTo(a,b)});c.stroke();c.setLineDash([])}
+    else{c.fillStyle=g('fill')||ink2;c.globalAlpha=g('opacity')?+g('opacity'):1;
+     c.font=(g('font-weight')==='bold'?'700 ':'')+'11px system-ui,sans-serif';
+     c.textAlign=g('text-anchor')==='middle'?'center':'left';c.textBaseline='alphabetic';
+     c.fillText(n.textContent,+g('x'),+g('y'));c.globalAlpha=1}});
+   c.restore();y+=it.hh+14;res()}
+  else{c.font=it.font;c.fillStyle=it.t==='h2'?ink:ink2;c.textBaseline='top';
+   it.lines.forEach((ln,i)=>c.fillText(ln,16,y0+i*it.lh));y+=it.lines.length*it.lh+12;res()}}));
+ Promise.all(draws).then(()=>cv.toBlob(bl=>{if(!bl)return;
+  const nombre='mx53-'+(items[0]?items[0].txt:'seccion').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.png';
+  const url=URL.createObjectURL(bl);
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;overflow:auto;padding:16px;text-align:center';
+  ov.innerHTML='<div style="color:#fff;font:600 15px system-ui;margin:6px 0 12px">Mantén presionada la imagen para guardarla o compartirla</div>'
+   +'<img src="'+url+'" style="max-width:100%;border-radius:10px;background:#fff">'
+   +'<div style="margin:14px 0"><a href="'+url+'" download="'+nombre+'" style="display:inline-block;background:#1FB6E8;color:#fff;font:700 15px system-ui;padding:10px 20px;border-radius:999px;text-decoration:none;margin-right:8px">⬇ Descargar</a>'
+   +'<button type="button" style="background:#fff;color:#12263a;font:700 15px system-ui;padding:10px 20px;border-radius:999px;border:0">Cerrar</button></div>';
+  ov.querySelector('button').onclick=()=>{ov.remove();URL.revokeObjectURL(url)};
+  document.body.appendChild(ov)},'image/png'))}
+window.semPick=k=>{semSel=k;renderTiempos()};
+window.semPick2=k=>{semSel2=k;renderTiempos()};
+
+async function load(){try{
+ let clave=sessionStorage.getItem('km0clave');
+ if(!clave){clave=await new Promise(res=>{const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(10,25,40,.92);z-index:9999;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML='<form style="background:#fff;padding:28px;border-radius:16px;width:min(320px,86vw);text-align:center;font-family:system-ui"><h2 style="margin:0 0 6px">MX53 por dentro</h2><p style="color:#5b6b7c;margin:0 0 16px">Escribe la contraseña</p><input type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;box-sizing:border-box"><button style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:#16324f;color:#fff;font-size:16px">Entrar</button></form>';
+  document.body.appendChild(ov);const inp=ov.querySelector('input');inp.focus();
+  ov.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value;ov.remove();res(v)};});}
+ const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+ const partes=await Promise.all([1].map(async i=>{
+  const r=await fetch('datos.enc?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('datos-'+i+' '+r.status);
+  const e=await r.json();
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct));const ds=new DecompressionStream('gzip');const buf=await new Response(new Blob([plain]).stream().pipeThrough(ds)).arrayBuffer();return new TextDecoder().decode(buf);}
+  catch(_){sessionStorage.removeItem('km0clave');throw new Error('Contraseña incorrecta. Recarga la página.');}
+ }));
+ sessionStorage.setItem('km0clave',clave);
+ D=JSON.parse(partes.join(''));const now=Date.now();
+ D.stays.forEach(s=>{if(s.abierta){s.dur=now-s.entrada;const l=s.tl[s.tl.length-1];if(l){l.end=now;l.ms=now-l.ts}}});segs();setPreset();render();renderTiempos();if(!window._tabInit){window._tabInit=1;tabShow('ti')}}catch(e){$('meta').textContent='Error cargando datos: '+e.message}}
+load();setInterval(load,5*60e3);
+
+/* Exportar una sección a PNG sin librerías: se dibuja el DOM en canvas */
+function exportPNG(el,name){
+ const sc=2,cr=el.getBoundingClientRect(),tb=el.querySelector('table');
+ const W=Math.ceil(Math.max(cr.width,tb?tb.getBoundingClientRect().right-cr.left+16:0)),Hh=Math.ceil(cr.height);
+ const cv=document.createElement('canvas');cv.width=W*sc;cv.height=Hh*sc;const c=cv.getContext('2d');c.scale(sc,sc);
+ const rr=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v)||/ \/ 0\)$/.test(v);
+ const bg=getComputedStyle(el).backgroundColor;c.fillStyle=bg;c.fillRect(0,0,W,Hh);
+ const ox=cr.left,oy=cr.top;
+ function walk(n){
+  if(n.nodeType===3){const t=n.textContent;if(!t.trim())return;const cs=getComputedStyle(n.parentNode);
+   c.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.textBaseline='middle';
+   const re=/\S+/g;let m;const r=document.createRange();
+   while((m=re.exec(t))){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(q)c.fillText(m[0],q.left-ox,q.top-oy+q.height/2)}
+   return}
+  if(n.nodeType!==1||n.hasAttribute('data-noexp'))return;
+  const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return;
+  const b=n.getBoundingClientRect();
+  if(!clear(cs.backgroundColor)&&n!==el){c.fillStyle=cs.backgroundColor;rr(b.left-ox,b.top-oy,b.width,b.height,parseFloat(cs.borderTopLeftRadius)||0);c.fill()}
+  if(n.tagName==='H2'){const ps=getComputedStyle(n,'::before');c.fillStyle=ps.backgroundColor;const q=document.createRange();q.selectNodeContents(n);const f=q.getClientRects()[0]||b;rr(b.left-ox,b.top-oy+b.height/2-5,10,10,3);c.fill()}
+  for(const k of n.childNodes)walk(k);
+  const bw=parseFloat(cs.borderBottomWidth);if(bw>0&&cs.borderBottomStyle!=='none'&&n.tagName==='TD'){c.fillStyle=cs.borderBottomColor;c.fillRect(b.left-ox,b.bottom-oy-bw,b.width,bw)}
+ }
+ for(const k of el.childNodes)walk(k);
+ cv.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},'image/png');
+}
+document.getElementById('dlOpen').addEventListener('click',()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');exportPNG(document.getElementById('cardOpen'),`mx53-cajas-dentro-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.png`)});
+
+(function(){const b=document.getElementById('thm'),R=document.documentElement;
+ const get=()=>{try{return localStorage.getItem('mx53theme')||'auto'}catch(e){return 'auto'}};
+ const apply=t=>{if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
+  b.textContent={auto:'🌓',light:'☀️',dark:'🌙'}[t];b.title='Tema: '+{auto:'automático',light:'claro',dark:'oscuro'}[t]+' (clic para cambiar)'};
+ apply(get());
+ b.addEventListener('click',()=>{const n={auto:'light',light:'dark',dark:'auto'}[get()];try{n==='auto'?localStorage.removeItem('mx53theme'):localStorage.setItem('mx53theme',n)}catch(e){}apply(n)});
+})();
+
+/* Ordenar tablas: clic en el encabezado (asc → desc → original) */
+(function(){
+ const MES={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,sept:8,oct:9,nov:10,dic:11};
+ const key=t=>{t=(t||'').replace(/\s+/g,' ').trim();if(!t||/^[—–-]$/.test(t))return null;
+  let m=t.match(/^≈?\s*(\d{1,2})-([a-záéíóú]+)\.?,?\s*(\d{1,2}):(\d{2})/i);
+  if(m&&MES[m[2].toLowerCase()]!==undefined){const n=new Date(),mo=MES[m[2].toLowerCase()];let y=n.getFullYear();if(mo>n.getMonth()+1)y--;return new Date(y,mo,+m[1],+m[3],+m[4]).getTime()}
+  m=t.match(/^(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*(?:m|min))?$/);
+  if(m&&(m[1]||m[2]||m[3]))return (+m[1]||0)*1440+(+m[2]||0)*60+(+m[3]||0);
+  m=t.match(/^[≈~]?\s*([+−-]?)(\d+(?:[.,]\d+)?)/);
+  if(m&&!/^\d+\s*[a-záéíóú]{3,}/i.test(t.replace(/^[+−-]/,''))||m&&/^\d+\s*(estancias|cajas|usos)/i.test(t)){return (m[1]&&m[1]!=='+'?-1:1)*parseFloat(m[2].replace(',','.'))}
+  return t.toLowerCase()};
+ const cmp=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'es',{numeric:true});
+ const ST={};let busy=false;
+ const tkey=t=>[...t.tHead.rows[0].cells].map(c=>c.dataset.l||(c.dataset.l=c.textContent.trim())).join('|');
+ function sortTable(t){const st=ST[tkey(t)],tb=t.tBodies[0];if(!tb)return;const n=t.tHead.rows[0].cells.length;
+  const rows=[...tb.rows];rows.forEach((r,i)=>{if(r.dataset.o===undefined)r.dataset.o=i});
+  const ok=rows.filter(r=>r.cells.length===n),rest=rows.filter(r=>r.cells.length!==n);
+  [...t.tHead.rows[0].cells].forEach((th,i)=>{if(st&&st.c===i)th.dataset.sort=st.d;else delete th.dataset.sort});
+  if(!st)ok.sort((a,b)=>a.dataset.o-b.dataset.o);
+  else{const k=new Map(ok.map(r=>[r,key(r.cells[st.c].textContent)]));const f=st.d==='asc'?1:-1;
+   ok.sort((a,b)=>{const x=k.get(a),y=k.get(b);if(x===null&&y===null)return a.dataset.o-b.dataset.o;if(x===null)return 1;if(y===null)return -1;return f*cmp(x,y)||a.dataset.o-b.dataset.o})}
+  const fr=document.createDocumentFragment();ok.concat(rest).forEach(r=>fr.appendChild(r));tb.appendChild(fr)}
+ function scan(){if(busy)return;busy=true;mo.disconnect();
+  document.querySelectorAll('table').forEach(t=>{if(!t.tHead||!t.tBodies[0]||t.closest('#dp'))return;
+   if(!t.classList.contains('srt')){t.classList.add('srt');[...t.tHead.rows[0].cells].forEach(th=>th.title='Clic para ordenar')}
+   const k=tkey(t);const need=[...t.tBodies[0].rows].some(r=>r.dataset.o===undefined);if(need||ST[k])sortTable(t)});
+  busy=false;mo.observe(document.body,{childList:true,subtree:true})}
+ let raf=0;const mo=new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(scan)});
+ document.addEventListener('click',e=>{const th=e.target.closest('table.srt th');if(!th||!th.closest('thead'))return;
+  const t=th.closest('table'),k=tkey(t),i=th.cellIndex,c=ST[k];
+  if(!c||c.c!==i)ST[k]={c:i,d:'asc'};else if(c.d==='asc')c.d='desc';else delete ST[k];
+  mo.disconnect();sortTable(t);mo.observe(document.body,{childList:true,subtree:true})});
+ scan();
+})();
+
+function renderRuta(){const L=(D&&D.enCamino)||[];const c=document.getElementById('cardRuta');c.style.display=L.length?'':'none';
+ document.getElementById('ruta').innerHTML=L.map(x=>`<tr><td class="caja">${esc(x.caja)}</td><td class="num">${fol(x.folio)}</td><td class="num">${fd(x.ts)}</td><td class="num">${dur(Date.now()-x.ts)}</td></tr>`).join('')}
+</script></body></html>
